@@ -70,7 +70,10 @@ function TooltipContent({
           overlaySideSlide,
           // Radix tooltips open as "delayed-open" or "instant-open", which
           // the shared data-open fade does not match.
-          "z-50 w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) rounded-none bg-foreground px-3 py-1.5 text-xs text-balance text-background duration-100 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-[state=instant-open]:animate-in data-[state=instant-open]:fade-in-0",
+          // A small dark bubble in both themes: inverted on a light page, a
+          // lifted grey with a hairline ring on a dark one. Rounded corners
+          // are the kit's one exception to square primitives.
+          "z-50 w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) rounded-sm bg-foreground px-2 py-1 text-xs text-balance text-background dark:bg-muted dark:text-foreground dark:ring-1 dark:ring-border duration-100 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-[state=instant-open]:animate-in data-[state=instant-open]:fade-in-0",
           className
         )}
         {...props}
@@ -78,7 +81,9 @@ function TooltipContent({
         {children}
         <TooltipPrimitive.Arrow
           data-slot="tooltip-arrow"
-          className={cn("fill-foreground", arrowClassName)}
+          width={12}
+          height={6}
+          className={cn("fill-foreground dark:fill-muted", arrowClassName)}
         />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
