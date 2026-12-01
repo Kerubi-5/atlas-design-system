@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `Tooltip` is a smaller dark bubble with `rounded-sm` corners, tighter
+  padding (`px-2 py-1`), and a 12 by 6 arrow pointing at its trigger. It
+  stays dark in both themes: in dark mode it uses `bg-muted` with a
+  hairline `ring-border` instead of flipping to a light bubble. It is the
+  one exception to square corners in DESIGN_RULES.md. Visual change only;
+  no props change. Apps that recolor the tip with `className` should also
+  pass `arrowClassName` with a `dark:` fill.
+
 ## 1.3.3 - 2026-11-10
 
 Token cleanup. `--overlay` is a new scrim color; `--text-micro` is a new
