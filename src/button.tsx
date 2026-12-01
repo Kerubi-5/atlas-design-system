@@ -12,6 +12,7 @@ import {
   invalidState,
   selectedState,
 } from "./internal/styles.js"
+import { Spinner } from "./spinner.js"
 import { cn } from "./utils.js"
 
 /**
@@ -71,10 +72,20 @@ function Button({
   variant = "default",
   size = "default",
   asChild = false,
+  pending = false,
+  disabled,
+  children,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> &
-  AsChildProps) {
+  AsChildProps & {
+    /**
+     * An action is running: disables the button, sets `aria-busy`, and puts a
+     * `Spinner` before the label, so keep the label as it is. For text
+     * buttons; the spinner is not added with `asChild`.
+     */
+    pending?: boolean
+  }) {
   const Comp = asChild ? Slot.Root : "button"
 
   return (
@@ -83,8 +94,19 @@ function Button({
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
       {...props}
-    />
+    >
+      {pending && !asChild ? (
+        <>
+          <Spinner />
+          {children}
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   )
 }
 

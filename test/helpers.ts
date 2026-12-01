@@ -166,24 +166,24 @@ export function recordScrollIntoView() {
 /**
  * jsdom has no layout, so every element reports an 800px row in a 390px
  * box while `run` executes: a horizontal scroller overflows and joins the tab
- * order.
+ * order. `"height"` does the same for content taller than its box.
  */
-export async function withOverflow(run: () => Promise<void>) {
+export async function withOverflow(
+  run: () => Promise<void>,
+  side: "width" | "height" = "width"
+) {
+  const suffix = side === "width" ? "Width" : "Height"
+  const scroll = `scroll${suffix}`
+  const client = `client${suffix}`
   const descriptors = {
-    scrollWidth: Object.getOwnPropertyDescriptor(
-      HTMLElement.prototype,
-      "scrollWidth"
-    ),
-    clientWidth: Object.getOwnPropertyDescriptor(
-      HTMLElement.prototype,
-      "clientWidth"
-    ),
+    [scroll]: Object.getOwnPropertyDescriptor(HTMLElement.prototype, scroll),
+    [client]: Object.getOwnPropertyDescriptor(HTMLElement.prototype, client),
   }
-  Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
+  Object.defineProperty(HTMLElement.prototype, scroll, {
     configurable: true,
     get: () => 800,
   })
-  Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+  Object.defineProperty(HTMLElement.prototype, client, {
     configurable: true,
     get: () => 390,
   })

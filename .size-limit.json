@@ -2,7 +2,7 @@
   {
     "name": "Whole kit (every module)",
     "path": "dist/**/*.js",
-    "limit": "73 kB"
+    "limit": "75 kB"
   },
   { "name": "kanban", "path": "dist/kanban.js", "limit": "5.1 kB" },
   { "name": "chart", "path": "dist/chart.js", "limit": "2.85 kB" },
