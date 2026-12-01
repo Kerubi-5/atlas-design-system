@@ -84,6 +84,11 @@ const retyped: Array<[string, RegExp, string]> = [
     /hover:text-selected-foreground focus-visible:text-selected-foreground/,
     "quietTextHover",
   ],
+  [
+    "link text",
+    /text-selected-foreground underline underline-offset-4/,
+    "linkText",
+  ],
   ["listbox scroll frame", /max-h-60 overflow-y-auto/, "listboxScroll"],
   [
     "description text",

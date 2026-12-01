@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New beta `text-link` entry: `TextLink`, an underlined brand-colored link
+  for sentences and forms, with `asChild` for router links.
 - `Button` has a `pending` prop: it disables the button, sets `aria-busy`,
   and shows a `Spinner` before the label.
 - New beta `code-block` entry: `CodeBlock`, read-only monospace text for a

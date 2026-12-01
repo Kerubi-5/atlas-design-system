@@ -173,3 +173,6 @@ export const quietTextHover =
  */
 export const sectionLabel =
   "text-xs font-semibold tracking-widest text-muted-foreground uppercase"
+
+/** An underlined text link (TextLink, Button `variant="link"`). */
+export const linkText = "text-selected-foreground underline underline-offset-4"

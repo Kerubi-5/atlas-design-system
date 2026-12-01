@@ -204,6 +204,10 @@
       "types": "./dist/tabs.d.ts",
       "default": "./dist/tabs.js"
     },
+    "./text-link": {
+      "types": "./dist/text-link.d.ts",
+      "default": "./dist/text-link.js"
+    },
     "./textarea": {
       "types": "./dist/textarea.d.ts",
       "default": "./dist/textarea.js"

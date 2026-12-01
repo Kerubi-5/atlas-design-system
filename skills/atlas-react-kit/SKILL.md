@@ -71,6 +71,7 @@ Import each component from its subpath, e.g.
 | Cards in columns that drag                                 | `KanbanBoard` from `kanban`                                                                                             |
 | SVG chart axes, grid, tooltip, legend                      | `chartFrame` and the other helpers from `chart`                                                                         |
 | Token, URL, or JSON to read or copy by hand                | `CodeBlock` from `code-block`                                                                                           |
+| Link inside a sentence or form                             | `TextLink` from `text-link`                                                                                             |
 | Status chip (paid, pending, failed)                        | `Badge` from `badge`                                                                                                    |
 | Data table                                                 | `Table` from `table`                                                                                                    |
 | Sortable column header                                     | `SortableTableHead` from `sortable-table-head`                                                                          |
