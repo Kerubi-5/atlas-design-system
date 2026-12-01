@@ -121,7 +121,9 @@ still read normal words.
 ## Shape and composition
 
 Primitives have square corners. Reserve `rounded-full` for dots, avatars,
-and other circles. Card and dialog titles already use
+and other circles. The one exception is `Tooltip`: a small dark bubble
+with `rounded-sm` corners and an arrow pointing at its trigger, dark in
+both themes. Card and dialog titles already use
 uppercase, tracked `font-heading` styling. Toasts use the same square corners
 and Alert's left padding, with a square close button inside the top-right
 corner. The toaster floats over the page at its `position`, anchored to the

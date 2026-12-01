@@ -36,6 +36,42 @@ describe("Tooltip", () => {
     await waitForNoRole("tooltip")
   })
 
+  it("is a small rounded dark bubble with an arrow, on every side", async () => {
+    for (const side of ["top", "right", "bottom", "left"] as const) {
+      const { unmount } = render(
+        <Tooltip open>
+          <TooltipTrigger>Search</TooltipTrigger>
+          <TooltipContent side={side}>Open quick switcher</TooltipContent>
+        </Tooltip>
+      )
+      await screen.findByRole("tooltip")
+      const bubble = document.querySelector("[data-slot=tooltip-content]")!
+      // The one exception to the kit's square corners (DESIGN_RULES.md).
+      expect(bubble).toHaveClass("rounded-sm", "px-2", "py-1")
+      expect(bubble).not.toHaveClass("rounded-none")
+      // Dark in both themes: inverted on a light page, a lifted grey with a
+      // hairline ring on a dark page.
+      expect(bubble).toHaveClass(
+        "bg-foreground",
+        "text-background",
+        "dark:bg-muted",
+        "dark:text-foreground",
+        "dark:ring-1",
+        "dark:ring-border"
+      )
+      expect(bubble).toHaveAttribute("data-side", side)
+
+      const arrow = bubble.querySelector("[data-slot=tooltip-arrow]")!
+      expect(arrow).not.toBeNull()
+      expect(arrow).toHaveAttribute("width", "12")
+      expect(arrow).toHaveAttribute("height", "6")
+      expect(arrow.getAttribute("class")!.split(/\s+/)).toEqual(
+        expect.arrayContaining(["fill-foreground", "dark:fill-muted"])
+      )
+      unmount()
+    }
+  })
+
   it("opens on hover without delay unless an app provider sets one", async () => {
     const user = createUser()
     const { unmount } = render(
