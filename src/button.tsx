@@ -10,6 +10,7 @@ import {
   focusRing,
   inlineIcon,
   invalidState,
+  linkText,
   selectedState,
 } from "./internal/styles.js"
 import { Spinner } from "./spinner.js"
@@ -47,7 +48,7 @@ const buttonVariants = cva(
         ghost: quietButtonInteraction,
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/15 dark:bg-destructive/20 dark:hover:bg-destructive/25",
-        link: "text-selected-foreground underline underline-offset-4 hover:underline",
+        link: `${linkText} hover:underline`,
       },
       size: {
         default: `${controlSize.default} gap-1.5`,

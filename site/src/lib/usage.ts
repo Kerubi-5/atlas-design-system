@@ -288,6 +288,12 @@ export const usage: Record<string, string> = {
 **Not for** navigation: [App shell navigation](./COMPONENTS.md#app-shell-navigation) says when to use \`TabsNav\` or \`NavLink\`.
 
 **Accessibility** Arrow keys move between tabs; every \`TabsTrigger\` needs a matching \`TabsContent\`. A long row scrolls horizontally inside \`TabsList\` / \`TabsNav\` (no vertical scrollbar) and joins the tab order while it overflows, like \`Table\`.`,
+  "Text link": `
+**Use for** a link inside a sentence or under a form control. Pass \`asChild\` to style a router link.
+
+**Not for** app navigation (use \`NavLink\` or \`TabsNav\`) or an action that changes something (use \`Button\`).
+
+**Accessibility** Say where the link goes ("privacy notice", not "click here"). It keeps its underline, so it does not rely on color alone.`,
   Textarea: `
 **Use for** multi-line text: notes, descriptions, messages. It grows with its content.
 

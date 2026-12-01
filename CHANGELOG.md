@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New beta `text-link` entry: `TextLink`, an underlined brand-colored link
+  for sentences and forms, with `asChild` for router links.
 - `Tooltip` is a smaller dark bubble with `rounded-sm` corners, tighter
   padding (`px-2 py-1`), and a 12 by 6 arrow pointing at its trigger. It
   stays dark in both themes: in dark mode it uses `bg-muted` with a
