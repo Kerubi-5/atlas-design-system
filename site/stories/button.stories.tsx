@@ -20,6 +20,7 @@ const meta = {
     variant: "default",
     size: "default",
     disabled: false,
+    pending: false,
     onClick: fn(),
   },
   argTypes: {
@@ -49,6 +50,7 @@ const meta = {
       }),
     },
     disabled: { control: "boolean" },
+    pending: { control: "boolean" },
     asChild: { table: { disable: true } },
   },
 } satisfies Meta<typeof Button>
@@ -57,6 +59,7 @@ type Story = StoryObj<typeof meta>
 
 export const Playground: Story = {}
 export const Disabled: Story = { args: { disabled: true } }
+export const Pending: Story = { args: { pending: true } }
 export const Variants: Story = {
   render: () => <ButtonVariantsStory />,
   parameters: { controls: { disable: true } },

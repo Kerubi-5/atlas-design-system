@@ -57,7 +57,7 @@ export const usage: Record<string, string> = {
 
 **Not for** navigation to another page (use a link; \`asChild\` can style one as a button).
 
-**Accessibility** Label with a verb ("Save order"). Name icon-only buttons as [Accessibility](./DESIGN_RULES.md#accessibility) says, and add a \`Tooltip\` for sighted users.`,
+**Accessibility** Label with a verb ("Save order"). While the action runs, set \`pending\` and keep the label. Name icon-only buttons as [Accessibility](./DESIGN_RULES.md#accessibility) says, and add a \`Tooltip\` for sighted users.`,
   Calendar: `
 **Use for** an always-visible month grid, such as a scheduling sidebar.
 

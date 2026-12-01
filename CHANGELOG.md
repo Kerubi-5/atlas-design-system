@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `Button` has a `pending` prop: it disables the button, sets `aria-busy`,
+  and shows a `Spinner` before the label.
 - New beta `code-block` entry: `CodeBlock`, read-only monospace text for a
   one-line value (token, URL) or, with `multiline`, a block such as JSON. It
   scrolls instead of wrapping and joins the tab order while it overflows. `copyable` adds a copy button that confirms

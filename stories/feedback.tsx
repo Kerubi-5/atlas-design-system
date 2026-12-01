@@ -59,9 +59,8 @@ export function SpinnerStory() {
   return (
     <div className="flex flex-wrap items-center gap-4">
       <Spinner />
-      <Button type="button" disabled>
-        <Spinner aria-label="Saving" data-icon="inline-start" />
-        Saving
+      <Button type="button" pending>
+        Save
       </Button>
     </div>
   )
