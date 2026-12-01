@@ -70,6 +70,25 @@ describe("useHorizontalOverflow", () => {
     expect(result.current).toBe(false)
   })
 
+  it("counts taller content only when asked", () => {
+    globalThis.ResizeObserver =
+      RecordingObserver as unknown as typeof ResizeObserver
+    const tall = {
+      current: {
+        scrollWidth: 390,
+        clientWidth: 390,
+        scrollHeight: 800,
+        clientHeight: 190,
+      } as unknown as HTMLElement,
+    }
+    const wide = renderHook(() => useHorizontalOverflow(tall))
+    expect(wide.result.current).toBe(false)
+    const both = renderHook(() =>
+      useHorizontalOverflow(tall, { orTaller: true })
+    )
+    expect(both.result.current).toBe(true)
+  })
+
   it("observes the first child and disconnects on unmount", () => {
     globalThis.ResizeObserver =
       RecordingObserver as unknown as typeof ResizeObserver

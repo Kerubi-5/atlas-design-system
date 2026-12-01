@@ -94,6 +94,12 @@ export const usage: Record<string, string> = {
 **Not for** short lists of a handful of options (use [Select](/docs/forms-select--docs)) or an always-visible filtered list (use [SearchPicker](/docs/forms-search-picker--docs)). Creatable is still a picker: it does not turn Combobox into a text field.
 
 **Accessibility** Name it with \`Label htmlFor={id}\` or \`aria-label\`; a combobox does not take its name from the selected value. The create row is a listbox option (\`Create "PHP"\`); Enter selects it like any other option.`,
+  "Code block": `
+**Use for** text people read or copy by hand: an API token or feed URL, or with \`multiline\` a block such as pretty-printed JSON.
+
+**Not for** code inside a sentence or Markdown (use \`Markdown\`), or anything editable (use \`Input\` or \`Textarea\`).
+
+**Accessibility** \`aria-label\` is required. While the text overflows, the box joins the tab order and the arrow keys scroll it. Cap a tall block with \`className\` (\`max-h-48\`).`,
   "Color legend": `
 **Use for** a key next to a color scale: map bins, status ramps. Pass CSS colors the app owns.
 

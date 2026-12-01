@@ -60,6 +60,10 @@
       "types": "./dist/checkbox.d.ts",
       "default": "./dist/checkbox.js"
     },
+    "./code-block": {
+      "types": "./dist/code-block.d.ts",
+      "default": "./dist/code-block.js"
+    },
     "./color-legend": {
       "types": "./dist/color-legend.d.ts",
       "default": "./dist/color-legend.js"
