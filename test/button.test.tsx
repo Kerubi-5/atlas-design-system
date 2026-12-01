@@ -93,3 +93,31 @@ describe("Button disabled", () => {
     }
   })
 })
+
+describe("Button pending", () => {
+  it("disables the button, marks it busy, and keeps the label", () => {
+    render(<Button pending>Save</Button>)
+    const button = screen.getByRole("button", { name: /^Loading ?Save$/ })
+    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute("aria-busy", "true")
+    expect(button).toHaveTextContent("Save")
+    expect(button.firstElementChild).toHaveAttribute("data-slot", "spinner")
+  })
+
+  it("is an ordinary button when not pending", () => {
+    render(<Button pending={false}>Save</Button>)
+    const button = screen.getByRole("button", { name: "Save" })
+    expect(button).toBeEnabled()
+    expect(button).not.toHaveAttribute("aria-busy")
+    expect(button.querySelector("[data-slot=spinner]")).toBeNull()
+  })
+
+  it("stays disabled when disabled and not pending", () => {
+    render(
+      <Button disabled pending={false}>
+        Save
+      </Button>
+    )
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()
+  })
+})
