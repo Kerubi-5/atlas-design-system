@@ -70,6 +70,7 @@ Import each component from its subpath, e.g.
 | Previous / today / next period                             | `PeriodStepper` from `period-stepper`; for URL periods in Next, `next/period-stepper`                                   |
 | Cards in columns that drag                                 | `KanbanBoard` from `kanban`                                                                                             |
 | SVG chart axes, grid, tooltip, legend                      | `chartFrame` and the other helpers from `chart`                                                                         |
+| Token, URL, or JSON to read or copy by hand                | `CodeBlock` from `code-block`                                                                                           |
 | Status chip (paid, pending, failed)                        | `Badge` from `badge`                                                                                                    |
 | Data table                                                 | `Table` from `table`                                                                                                    |
 | Sortable column header                                     | `SortableTableHead` from `sortable-table-head`                                                                          |
