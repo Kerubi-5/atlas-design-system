@@ -99,7 +99,7 @@ export const usage: Record<string, string> = {
 
 **Not for** code inside a sentence or Markdown (use \`Markdown\`), or anything editable (use \`Input\` or \`Textarea\`).
 
-**Accessibility** \`aria-label\` is required. While the text overflows, the box joins the tab order and the arrow keys scroll it. Cap a tall block with \`className\` (\`max-h-48\`).`,
+**Accessibility** \`aria-label\` is required. While the text overflows, the box joins the tab order and the arrow keys scroll it. Cap a tall block with \`className\` (\`max-h-48\`). With \`copyable\`, the button is named after the block and the result is announced.`,
   "Color legend": `
 **Use for** a key next to a color scale: map bins, status ramps. Pass CSS colors the app owns.
 

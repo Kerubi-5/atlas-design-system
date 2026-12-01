@@ -24,7 +24,9 @@ const payload = JSON.stringify(
 export function OneLineCodeBlockStory() {
   return (
     <div className="max-w-md">
-      <CodeBlock aria-label="Calendar feed URL">{feedUrl}</CodeBlock>
+      <CodeBlock aria-label="Calendar feed URL" copyable>
+        {feedUrl}
+      </CodeBlock>
     </div>
   )
 }
@@ -33,7 +35,12 @@ export function OneLineCodeBlockStory() {
 export function MultilineCodeBlockStory() {
   return (
     <div className="max-w-md">
-      <CodeBlock multiline aria-label="Event payload" className="max-h-48">
+      <CodeBlock
+        multiline
+        copyable
+        aria-label="Event payload"
+        className="max-h-48"
+      >
         {payload}
       </CodeBlock>
     </div>

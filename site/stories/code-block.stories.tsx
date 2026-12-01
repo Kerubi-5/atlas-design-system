@@ -14,12 +14,14 @@ const meta = {
     "aria-label": "Calendar feed URL",
     children: feedUrl,
     multiline: false,
+    copyable: false,
     className: "max-w-md",
   },
   argTypes: {
     "aria-label": { control: "text" },
     children: { control: "text" },
     multiline: { control: "boolean" },
+    copyable: { control: "boolean" },
     className: { control: "text" },
   },
 } satisfies Meta<typeof CodeBlock>
