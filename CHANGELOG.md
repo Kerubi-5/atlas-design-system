@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 - 2026-12-02
+
+New beta `code-block` and `text-link` entries, a `pending` Button state,
+and a smaller dark Tooltip bubble. Tooltip is a visual change only; no
+public props, exports or tokens change. Apps only need to bump the
+package.
 
 - New beta `text-link` entry: `TextLink`, an underlined brand-colored link
   for sentences and forms, with `asChild` for router links.
