@@ -73,17 +73,27 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
 
 function CardTitle({
   as: Component = "div",
+  variant = "default",
   className,
   ...props
 }: React.ComponentProps<"div"> & {
   /** Element to render, e.g. a heading level for the outline. Default `div`. */
   as?: "div" | "h1" | "h2" | "h3" | "h4"
+  /**
+   * `plain` is sentence case without tracking or uppercase, for titles that
+   * should read as words (dashboard cards, settings). Default `default`.
+   */
+  variant?: "default" | "plain"
 }) {
   return (
     <Component
       data-slot="card-title"
+      data-variant={variant}
       className={cn(
-        "font-heading text-base font-semibold tracking-wider uppercase",
+        "font-heading text-base",
+        variant === "plain"
+          ? "font-medium tracking-normal normal-case"
+          : "font-semibold tracking-wider uppercase",
         className
       )}
       {...props}

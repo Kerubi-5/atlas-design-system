@@ -12,6 +12,7 @@ import {
   CardContentPx0Story,
   FlexColumnCardsStory,
   FlushEdgeLabelStory,
+  PlainCardTitleStory,
 } from "../../stories/card-layout.js"
 
 type Args = {
@@ -63,5 +64,9 @@ export const FullBleed: Story = {
 }
 export const FlushEdge: Story = {
   render: () => <FlushEdgeLabelStory />,
+  parameters: { controls: { disable: true } },
+}
+export const PlainTitle: Story = {
+  render: () => <PlainCardTitleStory />,
   parameters: { controls: { disable: true } },
 }

@@ -149,6 +149,24 @@ describe("Input and Label", () => {
     expect(markers).toHaveLength(1)
     expect(markers[0]).toHaveClass("text-primary")
   })
+
+  it("keeps the default label uppercase and a plain label sentence case", () => {
+    const { rerender } = render(<Label>Email</Label>)
+    const label = screen.getByText("Email")
+    expect(label).toHaveAttribute("data-variant", "default")
+    expect(label).toHaveClass("uppercase", "tracking-wide")
+
+    rerender(<Label variant="plain">Weekly digest</Label>)
+    const plain = screen.getByText("Weekly digest")
+    expect(plain).toHaveAttribute("data-variant", "plain")
+    expect(plain).toHaveClass(
+      "text-sm",
+      "font-medium",
+      "tracking-normal",
+      "normal-case"
+    )
+    expect(plain).not.toHaveClass("uppercase")
+  })
 })
 
 describe("Card", () => {
@@ -260,5 +278,18 @@ describe("Card", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Spending" })
     ).toBeInTheDocument()
+  })
+
+  it("keeps the default title tracked uppercase and a plain title sentence case", () => {
+    const { rerender } = render(<CardTitle>Profile</CardTitle>)
+    const title = screen.getByText("Profile")
+    expect(title).toHaveAttribute("data-variant", "default")
+    expect(title).toHaveClass("uppercase", "tracking-wider", "font-semibold")
+
+    rerender(<CardTitle variant="plain">Spending this month</CardTitle>)
+    const plain = screen.getByText("Spending this month")
+    expect(plain).toHaveAttribute("data-variant", "plain")
+    expect(plain).toHaveClass("font-medium", "tracking-normal", "normal-case")
+    expect(plain).not.toHaveClass("uppercase")
   })
 })

@@ -15,6 +15,7 @@ import {
   invalidState,
   listboxScroll,
   optionState,
+  plainLabelText,
   quietTextHover,
   sectionLabel,
   selectedState,
@@ -68,6 +69,11 @@ const retyped: Array<[string, RegExp, string]> = [
     "label text",
     /text-xs font-semibold (?:tracking-wide )?uppercase/,
     "labelText",
+  ],
+  [
+    "plain label text",
+    /text-sm font-medium tracking-normal normal-case/,
+    "plainLabelText",
   ],
   [
     "control text",
@@ -186,5 +192,7 @@ describe("shared state classes", () => {
     expect(inlineIcon.sm).toMatch(/:size-3$/)
     expect(quietTextHover).toContain("focus-visible:text-selected-foreground")
     expect(listboxScroll).toContain("overflow-y-auto")
+    expect(plainLabelText).toContain("tracking-normal")
+    expect(plainLabelText).toContain("normal-case")
   })
 })

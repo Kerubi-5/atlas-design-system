@@ -1,4 +1,10 @@
-import { Card, CardContent, CardHeader, CardTitle } from "../src/card.js"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../src/card.js"
 
 /** Profile-style cards in a bounded flex column must keep their body height. */
 export function FlexColumnCardsStory() {
@@ -59,5 +65,22 @@ export function FlushEdgeLabelStory() {
         />
       </Card>
     </div>
+  )
+}
+
+/** Sentence-case card title without tracking or uppercase. */
+export function PlainCardTitleStory() {
+  return (
+    <Card className="max-w-md">
+      <CardHeader>
+        <CardTitle variant="plain">Spending this month</CardTitle>
+        <CardDescription>
+          Quick add and category cards use this title.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        Body stays the same. Only the title treatment changes.
+      </CardContent>
+    </Card>
   )
 }

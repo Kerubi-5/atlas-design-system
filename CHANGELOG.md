@@ -7,6 +7,14 @@ and a smaller dark Tooltip bubble. Tooltip is a visual change only; no
 public props, exports or tokens change. Apps only need to bump the
 package.
 
+- New beta `setting-row` entry: `SettingRow`, a preference row with a
+  sentence-case title, optional description, and a trailing control. Column
+  below `sm`, row from `sm`. `control` is the trailing slot, or `children`
+  when `control` is omitted; with both, extra content renders under the row.
+  Distinct from `Field orientation="responsive"` (field-group container at
+  `@md`, uppercase labels).
+- `CardTitle` and `Label` have a `plain` variant: sentence case without
+  tracking or uppercase, so apps do not copy classes to undo the default.
 - New beta `text-link` entry: `TextLink`, an underlined brand-colored link
   for sentences and forms, with `asChild` for router links.
 - `Tooltip` is a smaller dark bubble with `rounded-sm` corners, tighter

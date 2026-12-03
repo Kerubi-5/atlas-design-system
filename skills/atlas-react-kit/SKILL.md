@@ -67,6 +67,8 @@ Import each component from its subpath, e.g.
 | App shell nav (Calendar, Tasks, Settings)                  | `NavLink` from `nav-link`; in Next, `next/nav-link`                                                                     |
 | Skip-to-content link                                       | `SkipLink` from `skip-link`                                                                                             |
 | Page title row with actions                                | `PageHeader` from `page-header`                                                                                         |
+| Settings list row (sentence-case title, trailing control)  | `SettingRow` from `setting-row`                                                                                         |
+| Sentence-case card title or label (no tracking/uppercase)  | `CardTitle` / `Label` `variant="plain"`                                                                                 |
 | Previous / today / next period                             | `PeriodStepper` from `period-stepper`; for URL periods in Next, `next/period-stepper`                                   |
 | Cards in columns that drag                                 | `KanbanBoard` from `kanban`                                                                                             |
 | SVG chart axes, grid, tooltip, legend                      | `chartFrame` and the other helpers from `chart`                                                                         |

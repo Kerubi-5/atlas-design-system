@@ -123,8 +123,10 @@ still read normal words.
 Primitives have square corners. Reserve `rounded-full` for dots, avatars,
 and other circles. The one exception is `Tooltip`: a small dark bubble
 with `rounded-sm` corners and an arrow pointing at its trigger, dark in
-both themes. Card and dialog titles already use
-uppercase, tracked `font-heading` styling. Toasts use the same square corners
+both themes. Card and dialog titles use uppercase, tracked `font-heading` styling by
+default. `CardTitle variant="plain"` and `Label variant="plain"` keep
+sentence case (no tracking, no uppercase) for titles that should read as
+words, such as dashboard cards and settings rows. Toasts use the same square corners
 and Alert's left padding, with a square close button inside the top-right
 corner. The toaster floats over the page at its `position`, anchored to the
 viewport; mount one near the app root. A plain `toast()` has no icon — status icons

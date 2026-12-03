@@ -65,7 +65,7 @@ export const usage: Record<string, string> = {
 
 **Accessibility** Arrow keys move between days. Day names include the visible number ("Tuesday, October 27, 2026").`,
   Card: `
-**Use for** grouping related content and actions into one surface. \`flush\` lets a table or list run edge to edge.
+**Use for** grouping related content and actions into one surface. \`flush\` lets a table or list run edge to edge. \`CardTitle variant="plain"\` is sentence case without tracking or uppercase, for titles that should read as words.
 
 **Not for** every section of a page; too many cards turn a layout into boxes.
 
@@ -143,9 +143,9 @@ export const usage: Record<string, string> = {
 
 **Accessibility** The fallback is \`role="alert"\` with Try again and Reload actions.`,
   Field: `
-**Use for** laying out a label, control, description, and error as one field, vertically or side by side.
+**Use for** laying out a label, control, description, and error as one field, vertically or side by side. \`orientation="responsive"\` follows the FieldGroup container at \`@md\` and keeps uppercase field labels.
 
-**Not for** a whole form's layout on its own; combine \`FieldGroup\` and \`FieldSet\`.
+**Not for** a settings list row with a sentence-case title and a trailing control (use [Setting row](/docs/layout-setting-row--docs)).
 
 **Accessibility** Point \`FieldLabel htmlFor\` at the control and use \`FieldSet\` with \`FieldLegend\` for groups of checkboxes or radios.`,
   "Info tip": `
@@ -161,7 +161,7 @@ export const usage: Record<string, string> = {
 
 **Accessibility** Always pair with a visible \`Label\`; a placeholder is an example, not a label. Set \`aria-invalid\` with a field error.`,
   Label: `
-**Use for** naming every form control. Beside checkboxes, radios, and switches it switches to sentence case automatically.
+**Use for** naming every form control. Beside checkboxes, radios, and switches it switches to sentence case automatically. \`variant="plain"\` is sentence case without tracking or uppercase, for titles that should read as words (settings rows).
 
 **Not for** headings or general text.
 
@@ -232,6 +232,12 @@ export const usage: Record<string, string> = {
 **Not for** long or searchable lists (use [Combobox](/docs/forms-combobox--docs)) or commands (use [DropdownMenu](/docs/actions-dropdown-menu--docs)).
 
 **Accessibility** Label the trigger with \`Label htmlFor\`; typing a letter jumps to matching options.`,
+  "Setting row": `
+**Use for** one preference in a settings list: a sentence-case title, a short hint, and a trailing control (Switch, Select, or a short action). Stacks as a column below \`sm\`; from \`sm\` the control sits beside the copy. Pass \`control\`, or \`children\` as the control slot; with both, extra content renders under the row.
+
+**Not for** a labelled form field with error text (use \`Field\`, including \`orientation="responsive"\`, which follows the field-group container at \`@md\` and keeps uppercase labels).
+
+**Accessibility** Point \`htmlFor\` at the control's own \`id\`. When there is a description, set the control's \`aria-describedby\` to \`settingRowDescriptionId(htmlFor)\`.`,
   Separator: `
 **Use for** a hairline between groups of content or toolbar sections.
 
