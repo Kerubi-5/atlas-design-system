@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `PopoverTitle` names the popover dialog. `PopoverContent` sets
+  `aria-labelledby` to the title id. That id comes from React `useId`, or
+  from an `id` passed to `PopoverTitle`. An `aria-label` or
+  `aria-labelledby` already on `PopoverContent` is left as is.
 - New beta `setting-row` entry: `SettingRow`, a preference row with a
   sentence-case title, optional description, and a trailing control. Column
   below `sm`, row from `sm`. The control slot is full width below `sm`.

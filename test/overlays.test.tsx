@@ -124,10 +124,7 @@ describe("Popover", () => {
     expect(screen.getByText("Limit the table.")).toBeVisible()
   })
 
-  // Known failure: PopoverTitle is a plain heading. Unlike DialogTitle, it
-  // does not set aria-labelledby, so the dialog has no accessible name.
-  // InfoTip works around this by labelling PopoverContent itself.
-  it.fails("names the dialog from PopoverTitle", async () => {
+  it("names the dialog from PopoverTitle", async () => {
     const user = createUser()
     render(
       <Popover>
@@ -143,7 +140,100 @@ describe("Popover", () => {
       </Popover>
     )
     await user.click(screen.getByRole("button", { name: "Open filters" }))
-    expect(await screen.findByRole("dialog")).toHaveAccessibleName("Filters")
+    const dialog = await screen.findByRole("dialog")
+    const title = screen.getByRole("heading", { level: 2, name: "Filters" })
+    expect(dialog).toHaveAccessibleName("Filters")
+    expect(title.id).not.toBe("")
+    expect(dialog).toHaveAttribute("aria-labelledby", title.id)
+  })
+
+  it("uses the id passed to PopoverTitle", async () => {
+    const user = createUser()
+    render(
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button type="button">Open filters</Button>
+        </PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle id="filters-heading">Filters</PopoverTitle>
+        </PopoverContent>
+      </Popover>
+    )
+    await user.click(screen.getByRole("button", { name: "Open filters" }))
+    const dialog = await screen.findByRole("dialog")
+    expect(screen.getByRole("heading", { name: "Filters" })).toHaveAttribute(
+      "id",
+      "filters-heading"
+    )
+    expect(dialog).toHaveAttribute("aria-labelledby", "filters-heading")
+    expect(dialog).toHaveAccessibleName("Filters")
+  })
+
+  it("renders PopoverTitle on its own as a heading", () => {
+    render(<PopoverTitle>Filters</PopoverTitle>)
+    const title = screen.getByRole("heading", { level: 2, name: "Filters" })
+    expect(title).toBeVisible()
+    expect(title.id).not.toBe("")
+  })
+
+  it("does not name the dialog when PopoverTitle is absent", async () => {
+    const user = createUser()
+    render(
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button type="button">Open panel</Button>
+        </PopoverTrigger>
+        <PopoverContent>
+          <h2>Not a title</h2>
+          <p>Panel body</p>
+        </PopoverContent>
+      </Popover>
+    )
+    await user.click(screen.getByRole("button", { name: "Open panel" }))
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog).not.toHaveAccessibleName()
+    expect(dialog).not.toHaveAttribute("aria-label")
+    expect(dialog).not.toHaveAttribute("aria-labelledby")
+  })
+
+  it("keeps an explicit aria-label on the content", async () => {
+    const user = createUser()
+    render(
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button type="button">Open filters</Button>
+        </PopoverTrigger>
+        <PopoverContent aria-label="Filter panel">
+          <PopoverTitle>Filters</PopoverTitle>
+        </PopoverContent>
+      </Popover>
+    )
+    await user.click(screen.getByRole("button", { name: "Open filters" }))
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog).toHaveAttribute("aria-label", "Filter panel")
+    expect(dialog).not.toHaveAttribute("aria-labelledby")
+    expect(dialog).toHaveAccessibleName("Filter panel")
+  })
+
+  it("keeps an explicit aria-labelledby on the content", async () => {
+    const user = createUser()
+    render(
+      <>
+        <h2 id="external-label">Saved view</h2>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button type="button">Open filters</Button>
+          </PopoverTrigger>
+          <PopoverContent aria-labelledby="external-label">
+            <PopoverTitle>Filters</PopoverTitle>
+          </PopoverContent>
+        </Popover>
+      </>
+    )
+    await user.click(screen.getByRole("button", { name: "Open filters" }))
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog).toHaveAttribute("aria-labelledby", "external-label")
+    expect(dialog).toHaveAccessibleName("Saved view")
   })
 })
 

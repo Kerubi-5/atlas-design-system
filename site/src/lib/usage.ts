@@ -207,7 +207,9 @@ export const usage: Record<string, string> = {
 
 **Not for** tasks that need a decision (use \`Dialog\`) or a list of commands (use \`DropdownMenu\`).
 
-**Accessibility** Opens from a button; Escape closes it and returns focus to the trigger.`,
+**Accessibility** Opens from a button. \`PopoverTitle\` names the dialog; an
+\`aria-label\` or \`aria-labelledby\` on \`PopoverContent\` is kept. Escape
+closes it and returns focus to the trigger.`,
   Progress: `
 **Use for** a job with a known percentage: uploads, imports, multi-step processing.
 
