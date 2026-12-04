@@ -76,10 +76,32 @@ describe("Slider", () => {
     await user.keyboard("{ArrowRight}{ArrowRight}")
     expect(slider).toHaveAttribute("aria-valuenow", "42")
     expect(screen.getByText("42%")).toBeInTheDocument()
+    expect(onValueCommit).toHaveBeenLastCalledWith(42)
 
     await user.keyboard("{Home}")
     expect(slider).toHaveAttribute("aria-valuenow", "0")
+    expect(onValueCommit).toHaveBeenLastCalledWith(0)
     await user.keyboard("{End}")
     expect(slider).toHaveAttribute("aria-valuenow", "100")
+    expect(onValueCommit).toHaveBeenLastCalledWith(100)
+  })
+
+  it("ignores the keyboard while disabled", async () => {
+    const user = createUser()
+    const onValueChange = vi.fn()
+    render(
+      <Slider
+        aria-label="Volume"
+        value={10}
+        onValueChange={onValueChange}
+        disabled
+      />
+    )
+    const slider = screen.getByRole("slider", { name: "Volume" })
+    expect(slider).toHaveAttribute("data-disabled")
+    slider.focus()
+    await user.keyboard("{ArrowRight}")
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(slider).toHaveAttribute("aria-valuenow", "10")
   })
 })

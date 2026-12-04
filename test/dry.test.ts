@@ -167,6 +167,8 @@ describe("shared state classes", () => {
     for (const chrome of Object.values(selectedState)) {
       expect(chrome).toMatch(/:border-selected-foreground/)
       expect(chrome).toMatch(/:bg-selected/)
+      // The wash alone is about 1.2:1. Every selected state also sets the text.
+      expect(chrome).toMatch(/:text-selected-foreground/)
     }
     expect(optionState.focus).toContain("--color-ring")
     expect(optionState.active).toContain("--color-ring")

@@ -23,4 +23,11 @@ describe("StatTile", () => {
     ).toBeInTheDocument()
     expect(statTileGrid).toMatch(/sm:divide-x/)
   })
+
+  it("hides the sub line when none is given", () => {
+    render(<StatTile label="Open" value="3" />)
+    expect(screen.getByText("Open")).toBeInTheDocument()
+    expect(screen.getByText("3")).toBeInTheDocument()
+    expect(document.querySelector("[data-slot=stat-tile-sub]")).toBeNull()
+  })
 })

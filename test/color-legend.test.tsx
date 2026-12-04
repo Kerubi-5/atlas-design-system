@@ -32,4 +32,22 @@ describe("ColorLegend", () => {
     const swatch = figure.querySelector("span[aria-hidden]")
     expect(swatch).toHaveStyle({ backgroundColor: "rgb(29, 78, 216)" })
   })
+
+  it("names the figure from aria-label and omits an empty range", () => {
+    render(
+      <ColorLegend
+        aria-label="Status"
+        items={[{ color: "#16a34a", label: "Open" }]}
+      />
+    )
+    const figure = screen.getByRole("figure", { name: "Status" })
+    expect(figure.querySelector("[data-slot=color-legend-title]")).toBeNull()
+    expect(figure.querySelector("[data-slot=color-legend-range]")).toBeNull()
+    expect(figure.querySelector("[data-slot=color-legend-caption]")).toBeNull()
+    expect(screen.getByText("Open")).toBeInTheDocument()
+    expect(figure.querySelector("[aria-hidden]")).toHaveAttribute(
+      "data-slot",
+      "color-legend-swatch"
+    )
+  })
 })

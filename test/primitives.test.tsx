@@ -3,11 +3,14 @@ import { describe, expect, it, vi } from "vitest"
 import { Checkbox } from "../src/checkbox.js"
 import {
   Field,
+  FieldContent,
   FieldDescription,
   FieldError,
   FieldLabel,
   FieldLegend,
+  FieldSeparator,
   FieldSet,
+  FieldTitle,
 } from "../src/field.js"
 import { FormFeedbackField } from "../src/form/feedback-field.js"
 import { Label } from "../src/label.js"
@@ -129,6 +132,27 @@ describe("Field", () => {
     ).toBeInTheDocument()
     expect(screen.getByRole("checkbox", { name: "Email" })).toBeVisible()
     expect(screen.getByText("Sent at most once a day.")).toBeVisible()
+  })
+
+  it("uses a title for visible grouping and keeps the separator decorative", () => {
+    render(
+      <Field>
+        <FieldContent>
+          <FieldTitle>Plan</FieldTitle>
+          <FieldDescription>Pick one.</FieldDescription>
+        </FieldContent>
+        <FieldSeparator>Or</FieldSeparator>
+      </Field>
+    )
+    const title = screen.getByText("Plan")
+    expect(title.tagName).toBe("DIV")
+    expect(title).toHaveAttribute("data-slot", "field-label")
+    expect(screen.queryByRole("heading", { name: "Plan" })).toBeNull()
+    expect(screen.getByText("Or")).toHaveAttribute(
+      "data-slot",
+      "field-separator-content"
+    )
+    expect(screen.queryByRole("separator")).toBeNull()
   })
 
   it("announces errors once each and renders nothing without them", () => {

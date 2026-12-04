@@ -18,7 +18,7 @@ import {
   FlushEdgeLabelStory,
 } from "../stories/card-layout.js"
 
-import { render, screen } from "./helpers.js"
+import { createUser, render, screen } from "./helpers.js"
 
 describe("Badge", () => {
   it("keeps text-micro over controlText's text-xs", () => {
@@ -55,6 +55,8 @@ describe("Badge", () => {
       expect(paid.className.split(/\s+/)).toContain(token)
     }
     expect(paid.className.split(/\s+/)).not.toContain("uppercase")
+    // Soft is 12px sentence case. `text-micro` must not survive beside `text-xs`.
+    expect(paid.className.split(/\s+/)).not.toContain("text-micro")
 
     rerender(
       <Badge variant="soft" tone="warning">
@@ -76,6 +78,23 @@ describe("Badge", () => {
       "secondary"
     )
     expect(screen.getByText("Quiet").className).toMatch(/text-muted-foreground/)
+  })
+
+  it("styles a link and keeps a single element when asChild is set", async () => {
+    const user = createUser()
+    render(
+      <Badge asChild variant="link">
+        <a href="/billing">Billing</a>
+      </Badge>
+    )
+    const link = screen.getByRole("link", { name: "Billing" })
+    expect(link.tagName).toBe("A")
+    expect(link.querySelector("a")).toBeNull()
+    expect(link).toHaveAttribute("href", "/billing")
+    expect(link).toHaveAttribute("data-slot", "badge")
+    expect(link).toHaveAttribute("data-variant", "link")
+    await user.tab()
+    expect(link).toHaveFocus()
   })
 })
 

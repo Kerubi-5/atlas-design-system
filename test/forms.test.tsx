@@ -128,6 +128,9 @@ describe("portable forms", () => {
     expect(cn("text-micro", "text-muted-foreground")).toBe(
       "text-micro text-muted-foreground"
     )
+    // A later real size replaces micro, and a later micro replaces that size.
+    expect(cn("text-micro", "text-sm")).toBe("text-sm")
+    expect(cn("text-sm", "text-micro")).toBe("text-micro")
   })
 })
 
