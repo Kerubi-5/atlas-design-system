@@ -148,6 +148,12 @@ export const errorText = "text-sm font-normal text-destructive"
 export const labelText = "text-xs font-semibold tracking-wide uppercase"
 
 /**
+ * Sentence-case label (`Label variant="plain"`, SettingRow title): body
+ * size, medium weight, no tracking or uppercase. Distinct from `labelText`.
+ */
+export const plainLabelText = "text-sm font-medium tracking-normal normal-case"
+
+/**
  * Icons inside a control or row: no pointer events, no shrinking, 14px
  * unless the icon sets its own `size-*`. `sm` lowers that default to 12px
  * for the xs controls; it goes after `default`, and tailwind-merge keeps

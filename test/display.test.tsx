@@ -149,6 +149,24 @@ describe("Input and Label", () => {
     expect(markers).toHaveLength(1)
     expect(markers[0]).toHaveClass("text-primary")
   })
+
+  it("keeps the default label uppercase and a plain label sentence case", () => {
+    const { rerender } = render(<Label>Email</Label>)
+    const label = screen.getByText("Email")
+    expect(label).toHaveAttribute("data-variant", "default")
+    expect(label).toHaveClass("uppercase", "tracking-wide")
+
+    rerender(<Label variant="plain">Weekly digest</Label>)
+    const plain = screen.getByText("Weekly digest")
+    expect(plain).toHaveAttribute("data-variant", "plain")
+    expect(plain).toHaveClass(
+      "text-sm",
+      "font-medium",
+      "tracking-normal",
+      "normal-case"
+    )
+    expect(plain).not.toHaveClass("uppercase")
+  })
 })
 
 describe("Card", () => {
@@ -210,7 +228,9 @@ describe("Card", () => {
     )
     const flush = screen.getByText("Flush").closest("[data-slot=card]")
     expect(flush).toHaveAttribute("data-size", "sm")
+    expect(flush).toHaveAttribute("data-phone-padding", "default")
     expect(flush?.className ?? "").toMatch(/\[--card-p:0px\]/)
+    expect(flush?.className ?? "").not.toMatch(/max-sm:\[--card-p:/)
     expect(flush).toHaveClass("min-h-min", "min-w-0", "shrink-0")
     expect(flush).not.toHaveClass("overflow-hidden")
     expect(flush?.className ?? "").toMatch(/has-\[>img\]:overflow-hidden/)
@@ -260,5 +280,44 @@ describe("Card", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Spending" })
     ).toBeInTheDocument()
+  })
+
+  it("keeps size padding at every width unless phone padding is sm", () => {
+    const { rerender } = render(<Card>Body</Card>)
+    const card = screen.getByText("Body")
+    expect(card).toHaveAttribute("data-phone-padding", "default")
+    expect(card.className).toMatch(/\[--card-p:--spacing\(8\)\]/)
+    expect(card.className).not.toMatch(/max-sm:\[--card-p:/)
+
+    rerender(
+      <Card phonePadding="sm" size="default">
+        Body
+      </Card>
+    )
+    expect(card).toHaveAttribute("data-phone-padding", "sm")
+    expect(card.className).toMatch(/\[--card-p:--spacing\(8\)\]/)
+    expect(card.className).toMatch(/max-sm:\[--card-p:--spacing\(5\)\]/)
+
+    rerender(
+      <Card phonePadding="sm" flush>
+        Body
+      </Card>
+    )
+    expect(card).toHaveAttribute("data-phone-padding", "sm")
+    expect(card.className).toMatch(/\[--card-p:0px\]/)
+    expect(card.className).not.toMatch(/max-sm:\[--card-p:/)
+  })
+
+  it("keeps the default title tracked uppercase and a plain title sentence case", () => {
+    const { rerender } = render(<CardTitle>Profile</CardTitle>)
+    const title = screen.getByText("Profile")
+    expect(title).toHaveAttribute("data-variant", "default")
+    expect(title).toHaveClass("uppercase", "tracking-wider", "font-semibold")
+
+    rerender(<CardTitle variant="plain">Spending this month</CardTitle>)
+    const plain = screen.getByText("Spending this month")
+    expect(plain).toHaveAttribute("data-variant", "plain")
+    expect(plain).toHaveClass("font-medium", "tracking-normal", "normal-case")
+    expect(plain).not.toHaveClass("uppercase")
   })
 })

@@ -164,6 +164,10 @@
       "types": "./dist/separator.d.ts",
       "default": "./dist/separator.js"
     },
+    "./setting-row": {
+      "types": "./dist/setting-row.d.ts",
+      "default": "./dist/setting-row.js"
+    },
     "./skeleton": {
       "types": "./dist/skeleton.d.ts",
       "default": "./dist/skeleton.js"

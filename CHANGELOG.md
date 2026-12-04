@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- New beta `setting-row` entry: `SettingRow`, a preference row with a
+  sentence-case title, optional description, and a trailing control. Column
+  below `sm`, row from `sm`. The control slot is full width below `sm`.
+  From `sm` it is `w-max min-w-max`, so a `w-full` control keeps its natural
+  width beside the title without `sm:w-max sm:min-w-max` on the control.
+  `control` is the trailing slot, or `children` when `control` is omitted;
+  with both, extra content renders under the row. Distinct from Field
+  `orientation="responsive"` (field-group container at `@md`, uppercase
+  labels).
+- `CardTitle` and `Label` have a `plain` variant: sentence case without
+  tracking or uppercase, so apps do not copy classes to undo the default.
+- `Card` accepts `phonePadding="sm"`: the small card padding below `sm`,
+  and the `size` padding from `sm` up. The default keeps the `size` padding
+  at every width. `flush` still clears padding.
+
 ## 1.4.0 - 2026-12-02
 
 New beta `code-block` and `text-link` entries, a `pending` Button state,

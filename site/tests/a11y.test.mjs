@@ -124,7 +124,7 @@ test("open overlays pass WCAG 2.2 AA checks in light and dark", async () => {
 test("audited controls pass WCAG 2.2 AA at 390px in both themes", async () => {
   const index = await storyIndex()
   const affected =
-    /^(actions-button|overlays-info-tip|layout-card|navigation-tabs|navigation-nav-link|forms-combobox|forms-search-picker|forms-calendar|forms-date-picker|forms-date-time-picker|overlays-dialog|feedback-toast)--/
+    /^(actions-button|overlays-info-tip|layout-card|layout-setting-row|navigation-tabs|navigation-nav-link|forms-combobox|forms-search-picker|forms-calendar|forms-date-picker|forms-date-time-picker|overlays-dialog|feedback-toast)--/
   const stories = await indexEntries("story", affected)
   const problems = await withSite(
     async ({ context, baseUrl }) => {
