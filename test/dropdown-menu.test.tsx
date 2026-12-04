@@ -8,6 +8,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "../src/dropdown-menu.js"
 
@@ -84,5 +86,54 @@ describe("DropdownMenu", () => {
     expect(
       screen.getByRole("menuitem", { name: "Delete" })
     ).not.toHaveAttribute("data-inset")
+  })
+
+  it("keeps one radio item checked and moves the selection with arrows", async () => {
+    const user = createUser()
+    function Density() {
+      const [value, setValue] = useState("comfortable")
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button">Density</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuRadioGroup value={value} onValueChange={setValue}>
+              <DropdownMenuRadioItem value="comfortable">
+                Comfortable
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="compact">
+                Compact
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )
+    }
+
+    render(<Density />)
+    await user.click(screen.getByRole("button", { name: "Density" }))
+    const comfortable = await screen.findByRole("menuitemradio", {
+      name: "Comfortable",
+    })
+    const compact = screen.getByRole("menuitemradio", { name: "Compact" })
+    expect(comfortable).toHaveAttribute("aria-checked", "true")
+    expect(compact).toHaveAttribute("aria-checked", "false")
+
+    // Arrows move focus inside the menu. Enter checks the focused radio.
+    comfortable.focus()
+    await user.keyboard("{ArrowDown}")
+    expect(compact).toHaveFocus()
+    expect(compact).toHaveAttribute("aria-checked", "false")
+    expect(comfortable).toHaveAttribute("aria-checked", "true")
+
+    await user.keyboard("{Enter}")
+    await user.click(screen.getByRole("button", { name: "Density" }))
+    expect(
+      await screen.findByRole("menuitemradio", { name: "Compact" })
+    ).toHaveAttribute("aria-checked", "true")
+    expect(
+      screen.getByRole("menuitemradio", { name: "Comfortable" })
+    ).toHaveAttribute("aria-checked", "false")
   })
 })

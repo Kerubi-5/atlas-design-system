@@ -75,7 +75,13 @@ describe("date helpers", () => {
     expect(date?.getDate()).toBe(5)
     expect(toDate("")).toBeUndefined()
     expect(toDate(undefined)).toBeUndefined()
+    expect(toDate(null)).toBeUndefined()
     expect(toDate("2026-13-40")).toBeUndefined()
+    expect(toDate("2026-02-31")).toBeUndefined()
+    expect(toDate("not-a-date")).toBeUndefined()
+    expect(toDate(new Date(Number.NaN))).toBeUndefined()
+    expect(toDate("  2026-10-05  ")?.getDate()).toBe(5)
+    expect(toDate(Date.UTC(2026, 9, 5))?.getUTCDate()).toBe(5)
   })
 
   it("round-trips a Date through formatLocalDate", () => {

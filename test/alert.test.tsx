@@ -26,4 +26,28 @@ describe("Alert", () => {
       "text-muted-foreground"
     )
   })
+
+  it("uses status for default and warning, and lets role override that", () => {
+    const { rerender } = render(
+      <>
+        <Alert>Note</Alert>
+        <Alert variant="warning">
+          <AlertTitle>Heads up</AlertTitle>
+        </Alert>
+      </>
+    )
+    expect(screen.getAllByRole("status")).toHaveLength(2)
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(
+      screen.getByText("Heads up").closest("[data-slot=alert]")
+    ).toHaveAttribute("data-variant", "warning")
+
+    rerender(
+      <Alert variant="success" role="alert">
+        <AlertTitle>Saved</AlertTitle>
+      </Alert>
+    )
+    expect(screen.getByRole("alert")).toHaveTextContent("Saved")
+    expect(screen.queryByRole("status")).not.toBeInTheDocument()
+  })
 })

@@ -88,6 +88,14 @@ function renderBoard(props: Partial<KanbanBoardProps<Card>> = {}) {
 }
 
 describe("KanbanBoard", () => {
+  it("renders the column badge at text-micro, not a hardcoded size", () => {
+    renderBoard()
+    const badge = screen.getByText("$1,200")
+    expect(badge).toHaveClass("text-micro", "font-medium")
+    expect(badge).not.toHaveClass("text-xs")
+    expect(badge.className).not.toMatch(/text-\[(?:10px|0\.625rem)\]/)
+  })
+
   it.each([
     [0, "Move down", "todo", 2, undefined],
     [1, "Move up", "todo", undefined, 1],

@@ -21,8 +21,33 @@ describe("theme.css", () => {
     expect(dark).toMatch(/--overlay:\s*oklch\(0 0 0 \/ 50%\)/)
   })
 
-  it("exposes a micro type size", () => {
-    expect(readRepoFile("theme.css")).toMatch(/--text-micro:\s*0\.625rem/)
+  it("registers text-micro in @theme at 0.625rem", () => {
+    // A file-wide match would still pass if the token only survived in a
+    // comment. Tailwind emits `text-micro` from the @theme block.
+    const css = readRepoFile("theme.css")
+    const theme = css.slice(
+      css.indexOf("@theme inline"),
+      css.indexOf(":root {")
+    )
+    expect(theme).toMatch(/--text-micro:\s*0\.625rem/)
+  })
+
+  it("defines the selected wash and foreground in light and dark", () => {
+    const css = readRepoFile("theme.css")
+    const root = css.slice(css.indexOf(":root {"), css.indexOf("\n.dark {"))
+    const dark = css.slice(css.indexOf("\n.dark {"), css.indexOf("\n@layer"))
+    expect(css).toMatch(/--color-selected:\s*var\(--selected\)/)
+    expect(css).toMatch(
+      /--color-selected-foreground:\s*var\(--selected-foreground\)/
+    )
+    expect(root).toMatch(
+      /--selected:\s*color-mix\(in oklab, var\(--primary\) 12%, var\(--background\)\)/
+    )
+    expect(root).toMatch(/--selected-foreground:\s*var\(--primary\)/)
+    expect(dark).toMatch(
+      /--selected:\s*color-mix\(in oklab, var\(--primary\) 24%, var\(--background\)\)/
+    )
+    expect(dark).toMatch(/--selected-foreground:\s*oklch\(0\.85 0\.06 293\)/)
   })
 
   it("kit components do not use chart-1..5", () => {

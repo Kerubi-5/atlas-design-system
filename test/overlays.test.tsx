@@ -10,8 +10,10 @@ import {
 } from "../src/dialog.js"
 import {
   Popover,
+  PopoverAnchor,
   PopoverContent,
   PopoverDescription,
+  PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
 } from "../src/popover.js"
@@ -86,6 +88,62 @@ describe("Popover", () => {
 
     await user.click(trigger)
     expect(await screen.findByText("Panel")).toBeVisible()
+  })
+
+  it("opens from the keyboard and shows the title in the header", async () => {
+    const user = createUser()
+    render(
+      <Popover>
+        <PopoverAnchor>Anchor</PopoverAnchor>
+        <PopoverTrigger asChild>
+          <Button type="button">Open filters</Button>
+        </PopoverTrigger>
+        <PopoverContent>
+          <PopoverHeader>
+            <PopoverTitle>Filters</PopoverTitle>
+            <PopoverDescription>Limit the table.</PopoverDescription>
+          </PopoverHeader>
+        </PopoverContent>
+      </Popover>
+    )
+
+    expect(
+      document.querySelector("[data-slot=popover-anchor]")
+    ).toHaveTextContent("Anchor")
+    const trigger = screen.getByRole("button", { name: "Open filters" })
+    trigger.focus()
+    await user.keyboard("{Enter}")
+
+    const dialog = await screen.findByRole("dialog")
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Filters" })
+    ).toBeVisible()
+    expect(
+      dialog.querySelector("[data-slot=popover-header]")
+    ).toHaveTextContent("Filters")
+    expect(screen.getByText("Limit the table.")).toBeVisible()
+  })
+
+  // Known failure: PopoverTitle is a plain heading. Unlike DialogTitle, it
+  // does not set aria-labelledby, so the dialog has no accessible name.
+  // InfoTip works around this by labelling PopoverContent itself.
+  it.fails("names the dialog from PopoverTitle", async () => {
+    const user = createUser()
+    render(
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button type="button">Open filters</Button>
+        </PopoverTrigger>
+        <PopoverContent>
+          <PopoverHeader>
+            <PopoverTitle>Filters</PopoverTitle>
+            <PopoverDescription>Limit the table.</PopoverDescription>
+          </PopoverHeader>
+        </PopoverContent>
+      </Popover>
+    )
+    await user.click(screen.getByRole("button", { name: "Open filters" }))
+    expect(await screen.findByRole("dialog")).toHaveAccessibleName("Filters")
   })
 })
 

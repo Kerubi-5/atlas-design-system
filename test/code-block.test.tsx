@@ -98,6 +98,42 @@ describe("CodeBlock copyable", () => {
     expect(button.querySelector(".lucide-copy")).toBeInTheDocument()
   })
 
+  it("copies from the keyboard and keeps the button name", async () => {
+    const user = createUser()
+    render(
+      <CodeBlock aria-label="API token" copyable contentClassName="max-h-40">
+        atlas_token
+      </CodeBlock>
+    )
+    const button = screen.getByRole("button", { name: "Copy API token" })
+    const content = screen.getByRole("group", { name: "API token" })
+    expect(button).toHaveAttribute("type", "button")
+    expect(content).toHaveClass("max-h-40")
+
+    button.focus()
+    await user.keyboard("{Enter}")
+    expect(await navigator.clipboard.readText()).toBe("atlas_token")
+    expect(screen.getByRole("status")).toHaveTextContent("Copied")
+    expect(button).toHaveAccessibleName("Copy API token")
+
+    await user.keyboard(" ")
+    expect(await navigator.clipboard.readText()).toBe("atlas_token")
+    expect(screen.getByRole("status")).toHaveTextContent("Copied")
+  })
+
+  it("copies a multiline block, including its line breaks", async () => {
+    const user = createUser()
+    const source = '{\n  "ok": true\n}'
+    render(
+      <CodeBlock aria-label="Payload" copyable multiline>
+        {source}
+      </CodeBlock>
+    )
+    await user.click(screen.getByRole("button", { name: "Copy Payload" }))
+    expect(await navigator.clipboard.readText()).toBe(source)
+    expect(screen.getByRole("group", { name: "Payload" })).toHaveClass("p-2")
+  })
+
   it("says so when the browser refuses to copy", async () => {
     const { user, button } = renderCopyable()
     vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error())
