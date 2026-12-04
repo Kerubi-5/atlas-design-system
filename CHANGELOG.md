@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 - 2026-12-05
+
+New beta `setting-row` entry, `plain` CardTitle and Label variants,
+`Card` `phonePadding="sm"`, and popover dialogs named by `PopoverTitle`.
+New public API. Apps only need to bump the package.
 
 - Fixed: SearchPicker keyboard navigation right after a pointer selection.
 - `PopoverTitle` names the popover dialog. `PopoverContent` sets
