@@ -65,7 +65,7 @@ export const usage: Record<string, string> = {
 
 **Accessibility** Arrow keys move between days. Day names include the visible number ("Tuesday, October 27, 2026").`,
   Card: `
-**Use for** grouping related content and actions into one surface. \`flush\` lets a table or list run edge to edge. \`CardTitle variant="plain"\` is sentence case without tracking or uppercase, for titles that should read as words.
+**Use for** grouping related content and actions into one surface. \`flush\` lets a table or list run edge to edge. \`phonePadding="sm"\` uses the small card padding below \`sm\` and the \`size\` padding from \`sm\` up; the default keeps one padding at every width. \`CardTitle variant="plain"\` is sentence case without tracking or uppercase, for titles that should read as words.
 
 **Not for** every section of a page; too many cards turn a layout into boxes.
 
@@ -233,7 +233,7 @@ export const usage: Record<string, string> = {
 
 **Accessibility** Label the trigger with \`Label htmlFor\`; typing a letter jumps to matching options.`,
   "Setting row": `
-**Use for** one preference in a settings list: a sentence-case title, a short hint, and a trailing control (Switch, Select, or a short action). Stacks as a column below \`sm\`; from \`sm\` the control sits beside the copy. Pass \`control\`, or \`children\` as the control slot; with both, extra content renders under the row.
+**Use for** one preference in a settings list: a sentence-case title, a short hint, and a trailing control (Switch, Select, or a short action). Stacks as a column below \`sm\`; from \`sm\` the control sits beside the copy at its natural width, so a \`w-full\` Select or Input does not need \`sm:w-max\` on itself. Pass \`control\`, or \`children\` as the control slot; with both, extra content renders under the row.
 
 **Not for** a labelled form field with error text (use \`Field\`, including \`orientation="responsive"\`, which follows the field-group container at \`@md\` and keeps uppercase labels).
 

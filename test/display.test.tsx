@@ -228,7 +228,9 @@ describe("Card", () => {
     )
     const flush = screen.getByText("Flush").closest("[data-slot=card]")
     expect(flush).toHaveAttribute("data-size", "sm")
+    expect(flush).toHaveAttribute("data-phone-padding", "default")
     expect(flush?.className ?? "").toMatch(/\[--card-p:0px\]/)
+    expect(flush?.className ?? "").not.toMatch(/max-sm:\[--card-p:/)
     expect(flush).toHaveClass("min-h-min", "min-w-0", "shrink-0")
     expect(flush).not.toHaveClass("overflow-hidden")
     expect(flush?.className ?? "").toMatch(/has-\[>img\]:overflow-hidden/)
@@ -278,6 +280,32 @@ describe("Card", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Spending" })
     ).toBeInTheDocument()
+  })
+
+  it("keeps size padding at every width unless phone padding is sm", () => {
+    const { rerender } = render(<Card>Body</Card>)
+    const card = screen.getByText("Body")
+    expect(card).toHaveAttribute("data-phone-padding", "default")
+    expect(card.className).toMatch(/\[--card-p:--spacing\(8\)\]/)
+    expect(card.className).not.toMatch(/max-sm:\[--card-p:/)
+
+    rerender(
+      <Card phonePadding="sm" size="default">
+        Body
+      </Card>
+    )
+    expect(card).toHaveAttribute("data-phone-padding", "sm")
+    expect(card.className).toMatch(/\[--card-p:--spacing\(8\)\]/)
+    expect(card.className).toMatch(/max-sm:\[--card-p:--spacing\(5\)\]/)
+
+    rerender(
+      <Card phonePadding="sm" flush>
+        Body
+      </Card>
+    )
+    expect(card).toHaveAttribute("data-phone-padding", "sm")
+    expect(card.className).toMatch(/\[--card-p:0px\]/)
+    expect(card.className).not.toMatch(/max-sm:\[--card-p:/)
   })
 
   it("keeps the default title tracked uppercase and a plain title sentence case", () => {

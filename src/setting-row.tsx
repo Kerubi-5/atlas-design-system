@@ -11,6 +11,15 @@ function settingRowDescriptionId(htmlFor: string): string {
   return `${htmlFor}-description`
 }
 
+/**
+ * Phone: full width, and able to shrink inside the card.
+ * From `sm`: max-content, and it does not shrink, so a `w-full min-w-0`
+ * control (SelectTrigger, Input) stays as wide as its content. Apps do not
+ * add `sm:w-max sm:min-w-max` on the control.
+ */
+const controlSlotClass =
+  "w-full max-w-full min-w-0 sm:w-max sm:min-w-max sm:shrink-0"
+
 type SettingRowProps = {
   /** Sentence-case name of the setting. */
   title: React.ReactNode
@@ -32,7 +41,8 @@ type SettingRowProps = {
 /**
  * One settings row: a sentence-case title and optional description on the
  * leading side, and a control on the trailing edge. Stacks as a column
- * below `sm`; from `sm` the control sits beside the copy.
+ * below `sm`; from `sm` the control sits beside the copy at its natural
+ * width, so a `w-full` Select or Input does not need `sm:w-max` on itself.
  *
  * Use this for preference lists (a Switch, Select, or short action per
  * row). Use `Field` with `orientation="responsive"` for form fields: that
@@ -73,10 +83,7 @@ function SettingRow({
           ) : null}
         </div>
         {trailing ? (
-          <div
-            data-slot="setting-row-control"
-            className="w-full sm:w-auto sm:shrink-0"
-          >
+          <div data-slot="setting-row-control" className={controlSlotClass}>
             {trailing}
           </div>
         ) : null}

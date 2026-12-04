@@ -39,13 +39,13 @@ describe("SettingRow", () => {
     expect(control).toBeChecked()
   })
 
-  it("puts the control in a full-width slot that shrinks from sm", () => {
+  it("gives the control its natural width from sm and full width below", () => {
     render(
       <SettingRow
         htmlFor="digest"
         title="Weekly digest"
         description="Email a summary every Monday."
-        control={<input id="digest" type="checkbox" />}
+        control={<input id="digest" className="w-full min-w-0" />}
       />
     )
     const row = slot("setting-row")
@@ -55,11 +55,20 @@ describe("SettingRow", () => {
       "sm:items-center",
       "sm:justify-between"
     )
-    expect(slot("setting-row-control")).toHaveClass(
+    const controlSlot = slot("setting-row-control")
+    expect(controlSlot).toHaveClass(
       "w-full",
-      "sm:w-auto",
+      "max-w-full",
+      "min-w-0",
+      "sm:w-max",
+      "sm:min-w-max",
       "sm:shrink-0"
     )
+    expect(controlSlot).not.toHaveClass("sm:w-auto")
+    const control = screen.getByLabelText("Weekly digest")
+    expect(control).toHaveClass("w-full", "min-w-0")
+    expect(control).not.toHaveClass("sm:w-max", "sm:min-w-max")
+    expect(controlSlot).toContainElement(control)
   })
 
   it("uses children as the control when control is omitted", () => {

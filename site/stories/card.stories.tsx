@@ -21,6 +21,7 @@ type Args = {
   body: string
   size: React.ComponentProps<typeof Card>["size"]
   flush: boolean
+  phonePadding: React.ComponentProps<typeof Card>["phonePadding"]
 }
 
 const meta = {
@@ -32,6 +33,7 @@ const meta = {
     body: "Body that must not collapse to a title strip.",
     size: "default",
     flush: false,
+    phonePadding: "default",
   },
   argTypes: {
     title: { control: "text" },
@@ -39,9 +41,15 @@ const meta = {
     body: { control: "text" },
     size: { control: "select" },
     flush: { control: "boolean" },
+    phonePadding: { control: "select", options: ["default", "sm"] },
   },
   render: (args) => (
-    <Card size={args.size} flush={args.flush} className="max-w-md">
+    <Card
+      size={args.size}
+      flush={args.flush}
+      phonePadding={args.phonePadding}
+      className="max-w-md"
+    >
       <CardHeader>
         <CardTitle>{args.title}</CardTitle>
         <CardDescription>{args.description}</CardDescription>
