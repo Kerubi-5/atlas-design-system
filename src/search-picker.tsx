@@ -67,6 +67,26 @@ export type SearchPickerProps<T> = {
 /** Frame shared by the listbox and the empty state that replaces it. */
 const listFrame = "border border-input bg-background"
 
+type HighlightState = { index: number; moved: boolean }
+
+/**
+ * A number is a keyboard or pointer move and wins over a reset in the same
+ * update. `{ index }` resets on a query or selection change, then clears
+ * `moved` so a later change can reset again.
+ */
+function reduceHighlight(
+  state: HighlightState,
+  action: number | { index: number }
+): HighlightState {
+  if (typeof action === "number") {
+    return state.index === action ? state : { index: action, moved: true }
+  }
+  if (state.moved) return { index: state.index, moved: false }
+  return state.index === action.index
+    ? state
+    : { index: action.index, moved: false }
+}
+
 /**
  * Always-visible combobox: a labelled input and a listbox. Unlike Combobox,
  * the list is not in a popover. Keyboard: arrows, Home/End, PageUp/PageDown,
@@ -117,10 +137,19 @@ function SearchPicker<T>({
     [filtered, getValue]
   )
 
-  const [highlightIndex, setHighlight] = React.useState(selectedIndex)
-  const highlight = clamp(highlightIndex, 0, Math.max(0, filtered.length - 1))
+  const [highlightState, setHighlight] = React.useReducer(
+    reduceHighlight,
+    selectedIndex,
+    (index: number) => ({ index, moved: false })
+  )
+  const highlight = clamp(
+    highlightState.index,
+    0,
+    Math.max(0, filtered.length - 1)
+  )
 
-  // Reset during render so a query or selection change commits only once.
+  // Reset during render so a query or selection change commits once.
+  // A move in that same update sets `moved` and is kept.
   const [highlightFor, setHighlightFor] = React.useState({
     query,
     selectedIndex,
@@ -130,7 +159,9 @@ function SearchPicker<T>({
     highlightFor.selectedIndex !== selectedIndex
   ) {
     setHighlightFor({ query, selectedIndex })
-    setHighlight(query ? 0 : selectedIndex)
+    setHighlight({ index: query ? 0 : selectedIndex })
+  } else if (highlightState.moved) {
+    setHighlight({ index: highlightState.index })
   }
 
   const active = filtered[highlight]

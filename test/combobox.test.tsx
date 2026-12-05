@@ -641,7 +641,7 @@ describe("Combobox", () => {
     normalizeCreateValue.mockClear()
     createLabel.mockClear()
     fireEvent.keyDown(input, { key: "ArrowDown" })
-    fireEvent.mouseEnter(screen.getByRole("option", { name: "Add ni" }))
+    fireEvent.mouseMove(screen.getByRole("option", { name: "Add ni" }))
     expect(normalizeCreateValue).not.toHaveBeenCalled()
     expect(createLabel).not.toHaveBeenCalled()
 

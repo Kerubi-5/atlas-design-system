@@ -1,4 +1,4 @@
-import { fireEvent } from "@testing-library/react"
+import { act, fireEvent } from "@testing-library/react"
 import { Profiler, useState } from "react"
 import { describe, expect, it, vi } from "vitest"
 
@@ -187,6 +187,42 @@ describe("SearchPicker", () => {
     expect(screen.getByRole("button", { name: "Next field" })).toHaveFocus()
   })
 
+  it("keeps a keyboard move in the same turn as a pointer selection", () => {
+    // ArrowDown is dispatched from onSelect, still inside the click, so it
+    // shares one React update with the selection. The highlight reset must
+    // not overwrite that move.
+    function Harness() {
+      const [value, setValue] = useState("2")
+      return (
+        <SearchPicker
+          items={places}
+          getValue={getPlaceId}
+          getLabel={getPlaceName}
+          value={value}
+          onSelect={(item) => {
+            setValue(item.id)
+            getCombobox().dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: "ArrowDown",
+                bubbles: true,
+              })
+            )
+          }}
+          label="Place"
+        />
+      )
+    }
+    render(<Harness />)
+    act(() => {
+      screen.getByRole("option", { name: "Niño" }).click()
+    })
+    expect(screen.getByRole("option", { name: "Niño" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    )
+    expect(activeOptionLabel()).toBe("South")
+  })
+
   it("keeps keyboard navigation working after clicking a filtered option", async () => {
     const user = createUser()
     render(<PickerHarness />)
@@ -308,7 +344,7 @@ describe("SearchPicker", () => {
     expect(input).toHaveAttribute("aria-activedescendant", rows[1]!.id)
 
     getLabel.mockClear()
-    fireEvent.mouseEnter(rows[3]!)
+    fireEvent.mouseMove(rows[3]!)
     expect(getLabel).toHaveBeenCalledTimes(2)
 
     const nextOnSelect = vi.fn()
