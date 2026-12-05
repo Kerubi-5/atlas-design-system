@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: SearchPicker keyboard navigation right after a pointer selection.
 - `PopoverTitle` names the popover dialog. `PopoverContent` sets
   `aria-labelledby` to the title id. That id comes from React `useId`, or
   from an `id` passed to `PopoverTitle`. An `aria-label` or

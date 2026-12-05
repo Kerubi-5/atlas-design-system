@@ -112,7 +112,9 @@ function PickerOptionInner<T>({
     <ListboxOption
       {...props}
       className={showCheck ? "pr-8" : "pr-3"}
-      onMouseEnter={() => onHighlight(props.index)}
+      // Pointer movement only. A filtered list expanding under a resting
+      // pointer would otherwise retarget the highlight before the next key.
+      onMouseMove={() => onHighlight(props.index)}
       onClick={() => onSelect(item)}
     >
       <span className="truncate">{getLabel(item)}</span>
