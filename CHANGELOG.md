@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Compiled JavaScript is smaller. Types, exports, and runtime behavior are
+unchanged.
+
+- The build keeps JSDoc on `.d.ts` (what editors show) and drops comments
+  from compiled `.js` files. size-limit compresses each JS file on its own, so
+  those comments cost budget and never execute. The whole-kit brotli size
+  falls from 74.96 kB to about 55.7 kB against the 75 kB gate.
+
 ## 1.5.0 - 2026-12-05
 
 New beta `setting-row` entry, `plain` CardTitle and Label variants,

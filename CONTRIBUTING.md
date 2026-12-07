@@ -44,6 +44,10 @@ What each tool checks and where its rules live:
 | Secrets  | secretlint                                    | `.secretlintrc.json` |
 | Size     | size-limit, brotli size of `dist/`            | `.size-limit.json`   |
 
+`npm run build` keeps JSDoc on `.d.ts` and drops comments from the compiled
+`.js`. size-limit compresses each JS file on its own, so comments in
+JavaScript cost budget and never execute.
+
 Semgrep is a Python tool: install it once with `brew install semgrep` (or
 `pipx install semgrep`). The push fails, rather than skipping, when it is
 missing.

@@ -306,7 +306,7 @@
     "./COMPONENTS.md": "./COMPONENTS.md"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "node scripts/build.mjs",
     "check": "npm run build && npm run docs:check && prettier --check .",
     "docs:check": "node scripts/check-doc-links.mjs",
     "lint": "oxlint --type-aware --deny-warnings",
