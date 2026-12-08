@@ -275,6 +275,14 @@ describe("published modules", () => {
     }
   })
 
+  it("keeps prop JSDoc on public types so editors still show what a prop does", async () => {
+    // The build strips comments from compiled JS for the size budget, but
+    // `.d.ts` must still carry the prop docs COMPONENTS.md promises.
+    const types = await readFile(resolve(root, "dist/button.d.ts"), "utf8")
+    expect(types).toContain("An action is running")
+    expect(types).toMatch(/\bpending\?: boolean/)
+  })
+
   it("names the toast module and its types after the kit, not the library underneath", async () => {
     // Apps import toasts from atlas-react-kit/toast; the toast library is an
     // implementation detail that can change without touching app code.
