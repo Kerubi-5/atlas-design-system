@@ -33,9 +33,11 @@ jobs:
       - run: npm pack --dry-run
 
   # The browser checks. Screenshot baselines are Linux renders, so only this
-  # job can confirm them. A run takes about 15 to 25 minutes.
+  # job can confirm them. A run takes about 15 to 25 minutes. Pinned to the
+  # Ubuntu the baselines were rendered on; Playwright 1.56 cannot install
+  # Chromium on ubuntu-latest (26.04).
   site:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
