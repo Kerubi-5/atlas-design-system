@@ -137,7 +137,7 @@ export function DateTimePickerButton({
         <p className={labelText}>Time</p>
         <div className="flex min-w-0 items-center gap-2">
           <Select
-            value={date ? padTimePart(date.getHours()) : undefined}
+            value={date ? padTimePart(date.getHours()) : ""}
             onValueChange={(nextHour) => {
               if (!date) return
               emit?.(
@@ -161,7 +161,7 @@ export function DateTimePickerButton({
             :
           </span>
           <Select
-            value={date ? padTimePart(date.getMinutes()) : undefined}
+            value={date ? padTimePart(date.getMinutes()) : ""}
             onValueChange={(nextMinute) => {
               if (!date) return
               emit?.(

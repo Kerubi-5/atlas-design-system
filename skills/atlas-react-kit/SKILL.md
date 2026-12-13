@@ -22,15 +22,17 @@ KIT=$(dirname "$(node -p "require.resolve('atlas-react-kit/package.json')")")
 cat "$KIT/DESIGN_RULES.md" "$KIT/COMPONENTS.md"
 ```
 
-`COMPONENTS.md` lists every import subpath and its props. When a prop is not
-listed there, check the type declarations in `$KIT/dist/<subpath>.d.ts` rather
-than guessing.
+`COMPONENTS.md` has one section per component: its import subpath, main
+exports and options, when to use it, when not to, and accessibility notes.
+When a prop is not listed there, check the type declarations in
+`$KIT/dist/<subpath>.d.ts` rather than guessing.
 
 ## 2. Check the project setup once
 
 Components render unstyled unless the app's global stylesheet imports the
-theme and tells Tailwind to scan the kit's compiled files. Compare the app
-with the setup in the package's README (the stylesheet lines and dark mode):
+theme, which also tells Tailwind to scan the kit's compiled files. Compare the
+app with the setup in the package's README (the stylesheet lines and dark
+mode):
 
 ```sh
 cat "$KIT/README.md"
@@ -50,59 +52,8 @@ Import each component from its subpath, e.g.
 `import { Button } from "atlas-react-kit/button"`. There is no root barrel, and
 `dist/` or `internal/` paths are not public API.
 
-| Need                                                       | Use                                                                                                                     |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Short fixed list (a handful of options)                    | `Select` from `select`                                                                                                  |
-| Long or searchable list (timezones, currencies)            | `Combobox` from `combobox`                                                                                              |
-| Always-visible searchable list (places)                    | `SearchPicker` from `search-picker`                                                                                     |
-| One date, or a from/to range                               | `DatePickerButton` from `date-picker`                                                                                   |
-| Date and time (not `datetime-local`)                       | `DateTimePickerButton` from `date-time-picker`                                                                          |
-| Labelled field with error text                             | `FormTextField`, `FormSelectField`, `FormDatePickerField`, `FormDateTimePickerField`, `FormMarkdownField` from `form/*` |
-| Checkbox, checkbox group, toggle group, combobox in a form | `FormCheckboxField`, `FormCheckboxGroupField`, `FormToggleGroupField`, `FormComboboxField` from `form/*`                |
-| Custom control the kit has no form field for               | `FormControlField` from `form/control-field`                                                                            |
-| Form-level error (save failed)                             | `FormFeedbackField` from `form/feedback-field`                                                                          |
-| Focus the first invalid field when a submit fails          | `focusFirstInvalid` from `form/focus-first-invalid`; fields without a `field` prop take `fieldName={field.name}`        |
-| Content panels on one page                                 | `Tabs` from `tabs`                                                                                                      |
-| View switch that changes the URL                           | `TabsNav` and `TabsNavLink` from `tabs`; in Next, `next/tabs-nav-link`                                                  |
-| App shell nav (Calendar, Tasks, Settings)                  | `NavLink` from `nav-link`; in Next, `next/nav-link`                                                                     |
-| Skip-to-content link                                       | `SkipLink` from `skip-link`                                                                                             |
-| Page title row with actions                                | `PageHeader` from `page-header`                                                                                         |
-| Settings list row (sentence-case title, trailing control)  | `SettingRow` from `setting-row`                                                                                         |
-| Sentence-case card title or label (no tracking/uppercase)  | `CardTitle` / `Label` `variant="plain"`                                                                                 |
-| Previous / today / next period                             | `PeriodStepper` from `period-stepper`; for URL periods in Next, `next/period-stepper`                                   |
-| Cards in columns that drag                                 | `KanbanBoard` from `kanban`                                                                                             |
-| SVG chart axes, grid, tooltip, legend                      | `chartFrame` and the other helpers from `chart`                                                                         |
-| Token, URL, or JSON to read or copy by hand                | `CodeBlock` from `code-block`                                                                                           |
-| Link inside a sentence or form                             | `TextLink` from `text-link`                                                                                             |
-| Status chip (paid, pending, failed)                        | `Badge` from `badge`                                                                                                    |
-| Data table                                                 | `Table` from `table`                                                                                                    |
-| Sortable column header                                     | `SortableTableHead` from `sortable-table-head`                                                                          |
-| Table body while loading                                   | `TableBodySkeleton` from `table-body-skeleton`                                                                          |
-| Nothing to show yet                                        | `EmptyPanel` from `empty-panel`                                                                                         |
-| Grouped content                                            | `Card` from `card`                                                                                                      |
-| Modal                                                      | `Dialog` from `dialog`                                                                                                  |
-| Label for an icon button, or a short hint                  | `Tooltip` from `tooltip`                                                                                                |
-| Longer help from a glyph                                   | `InfoTip` from `info-tip`                                                                                               |
-| Color scale key                                            | `ColorLegend` from `color-legend`                                                                                       |
-| GitHub-flavoured Markdown                                  | `Markdown` from `markdown`                                                                                              |
-| Summary figure in a strip                                  | `StatTile` from `stat-tile`                                                                                             |
-| Value against a scale, optional ticks                      | `Meter` from `meter`                                                                                                    |
-| Number on a continuous scale                               | `Slider` from `slider`                                                                                                  |
-| Row actions or an overflow menu of commands                | `DropdownMenu` from `dropdown-menu`                                                                                     |
-| Setting that applies immediately                           | `Switch` from `switch`                                                                                                  |
-| On/off choice submitted with a form                        | `Checkbox` from `checkbox`                                                                                              |
-| One choice from a few visible options                      | `RadioGroup` from `radio-group`                                                                                         |
-| Inline message about a page or section                     | `Alert` from `alert`                                                                                                    |
-| Person or workspace image                                  | `Avatar` from `avatar`                                                                                                  |
-| Sections that expand in place                              | `Accordion` from `accordion`                                                                                            |
-| Pages of a long list                                       | `Pagination` from `pagination`                                                                                          |
-| Where the page sits in a hierarchy                         | `Breadcrumb` from `breadcrumb`                                                                                          |
-| Job with a known percentage                                | `Progress` from `progress`                                                                                              |
-| Wait of unknown length                                     | `Spinner` from `spinner`                                                                                                |
-| Crash recovery around a section                            | `ErrorBoundary` from `error-boundary`                                                                                   |
-| Conditional classes                                        | `cn` from `utils`                                                                                                       |
-
-The parts, props, and options of each are in its `COMPONENTS.md` row.
+Pick by the **Use for** and **Not for** lines of each section in
+`COMPONENTS.md`.
 
 If nothing fits, build the piece in the app from kit primitives and semantic
 tokens. Do not copy kit source into the app; a missing shared component belongs

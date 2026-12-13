@@ -14,6 +14,7 @@ Apps that install the package need only the Node versions in `engines` in
 ```sh
 npm ci
 npm ci --prefix site
+npm run hooks                     # once per clone: the commit and push hooks
 npm run gate                      # the checks the push hook runs
 npm run build --prefix site       # Storybook build and site tests
 npm run dev --prefix site         # Storybook playground on port 6006
@@ -22,31 +23,32 @@ npm run test:a11y --prefix site   # token contrast, axe on every story and open 
 npm run test:visual --prefix site # screenshots of every component, light, dark, 390px
 ```
 
-The scripts in `package.json` say what each command runs. CI runs only the gate
-on every pull request ([check.yml](./.github/workflows/check.yml)). The site
-checks (accessibility and screenshots) use a browser and too much CPU for
-GitHub, so they do not run in CI; run them yourself before you push.
+The scripts in `package.json` say what each command runs. CI runs the gate and
+the site checks on every pull request ([check.yml](./.github/workflows/check.yml)).
+Screenshot baselines are Linux renders, so on a Mac the screenshot comparison
+fails with "A snapshot doesn't exist"; CI is where they are confirmed, and its
+`screenshot-diffs` artifact shows what changed. Delete any `*-darwin.png` files
+Playwright writes.
 
 ## Commit and push checks
 
-`npm ci` installs git hooks ([lefthook.yml](./lefthook.yml)) that block a
-commit or push until the code passes: quick checks on the staged files at
-commit, and `npm run gate` at push. People and AI agents get the same
-hooks.
+`npm run hooks` installs git hooks ([lefthook.yml](./lefthook.yml))
+that block a commit or push until the code passes: quick checks on the
+staged files at commit, and `npm run gate` at push. People and AI agents get
+the same hooks. Lefthook refuses to install when git has a global
+`core.hooksPath`; then have that hooks folder run the repository's
+`.git/hooks` instead.
 
 What each tool checks and where its rules live:
 
-| Check    | Tool                                          | Rules                |
-| -------- | --------------------------------------------- | -------------------- |
-| Lint     | oxlint with type-aware rules (TypeScript 7)   | `.oxlintrc.json`     |
-| Unused   | knip: unused files, exports, and dependencies | `knip.json`          |
-| Security | Semgrep, offline, on `src/`                   | `.semgrep.yml`       |
-| Secrets  | secretlint                                    | `.secretlintrc.json` |
-| Size     | size-limit, brotli size of `dist/`            | `.size-limit.json`   |
-
-`npm run build` keeps JSDoc on `.d.ts` and drops comments from the compiled
-`.js`. size-limit compresses each JS file on its own, so comments in
-JavaScript cost budget and never execute.
+| Check    | Tool                                            | Rules                |
+| -------- | ----------------------------------------------- | -------------------- |
+| Lint     | oxlint with type-aware rules (TypeScript 7)     | `.oxlintrc.json`     |
+| Unused   | knip: unused files, exports, and dependencies   | `knip.json`          |
+| Security | Semgrep, offline, on `src/`                     | `.semgrep.yml`       |
+| Secrets  | secretlint                                      | `.secretlintrc.json` |
+| Docs     | doc-checks in CI: links, anchors, repeated text | `.check-links.json`  |
+| Size     | size-limit: each module minified, then brotli   | `.size-limit.mjs`    |
 
 Semgrep is a Python tool: install it once with `brew install semgrep` (or
 `pipx install semgrep`). The push fails, rather than skipping, when it is
@@ -69,29 +71,33 @@ CI still fails the pull request.
    disabled, field, selected, and option states from
    [shared state styles](./src/internal/styles.ts) instead of typing the classes;
    the [DRY checks](./test/dry.test.ts) fail on a retyped state.
-2. An export in `package.json`; `test/artifact.test.ts` fails when a module
-   in `src/` has none.
-3. A shared example in `stories/` and a Storybook file in `site/stories/`
+   The `"./*"` export in `package.json` publishes it as
+   `atlas-react-kit/<name>`. A piece other modules share but apps must not
+   import goes in `src/internal/`; one that builds on components stays
+   beside them with a `null` entry in `exports` and a `!src/` line in
+   `knip.json` (`test/artifact.test.ts` checks the two match).
+2. A shared example in `stories/` and a Storybook file in `site/stories/`
    with a `Playground` whose controls drive the component. Title it
    `<Group>/<Name>` with the sidebar group people would look in (the
    `storySort` list in `site/.storybook/preview.tsx`). The site tests fail
    when an export or example has no story, or a story has no group.
-4. A usage entry in `site/src/lib/usage.ts` (use for, not for,
-   accessibility). The site tests fail without one.
-5. Tests in `test/<name>.test.tsx`, next to the component's existing cases,
+3. A `### <Name>` section under "Components" in
+   [COMPONENTS.md](./COMPONENTS.md#components), named like the story title:
+   the subpath with its main exports and options, then **Use for**, **Not
+   for**, and **Accessibility**. The component's docs page shows it, the
+   agent skill sends agents to it, and the site tests fail without one. New
+   components start as **beta**: add them to the Status list there, which
+   the docs site reads its beta labels from.
+4. Tests in `test/<name>.test.tsx`, next to the component's existing cases,
    for the behavior people rely on: roles, keyboard, labels, state changes.
    `npm run test:coverage` fails below the coverage floors in
    `vitest.config.ts`.
-6. A screenshot entry in `site/tests/visual/components.spec.ts` (and in
+5. A screenshot entry in `site/tests/visual/components.spec.ts` (and in
    `phoneStories` if its layout changes at 390px); the visual test fails
    when a component page has none. If it opens an overlay, list it in
    `site/tests/overlays.mjs` instead (id, what it shows, how to open it):
    the screenshot captures it open and axe scans it open.
-7. A row in [COMPONENTS.md](./COMPONENTS.md). New components start as **beta**: add them to
-   the Status list there, which the docs site reads its beta labels from.
-8. When it covers a common need, a row in the agent skill's table in
-   `skills/atlas-react-kit/SKILL.md`.
-9. A `CHANGELOG.md` entry under Unreleased.
+6. A `CHANGELOG.md` entry under Unreleased.
 
 If the accessibility check fails, fix the component or the token, not the
 check. If screenshots change on purpose, run `npm run test:visual:update

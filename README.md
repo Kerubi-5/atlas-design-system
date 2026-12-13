@@ -31,14 +31,12 @@ export function Example() {
 Core entries need only the kit. Feature entries may need optional peers; see
 the [component guide's install table](./COMPONENTS.md#optional-peer-dependencies).
 
-In your global stylesheet, import the theme after Tailwind and register the
-installed JavaScript directory. Paths in `@source` are relative to that stylesheet;
-this example assumes it is one directory below the project root.
+In your global stylesheet, import the theme after Tailwind. The theme tells
+Tailwind to scan the kit's components, so no `@source` line is needed.
 
 ```css
 @import "tailwindcss";
 @import "atlas-react-kit/theme.css";
-@source "../node_modules/atlas-react-kit/dist";
 ```
 
 The theme includes animations and shared light/dark tokens. Wrap the tree with
@@ -81,8 +79,7 @@ Public docs and a live playground are at
 [design.querobines.com](https://design.querobines.com). The site is Storybook:
 tokens parsed from `theme.css`, these markdown guides rendered from source, and
 editable component stories with light/dark themes, viewport previews, and
-accessibility checks. Its build publishes `docs-index.json` with guide headings
-and package entry points for search and indexing tools.
+accessibility checks.
 
 ## Development and releases
 

@@ -7,7 +7,7 @@ the shipped components.
 Use [COMPONENTS.md](./COMPONENTS.md) for public entry points, props, and
 component-specific behavior.
 
-## Tokens
+## Tokens <a id="tokens"></a>
 
 Use semantic colors, radii, and fonts: `bg-primary`, `text-muted-foreground`,
 `border-border`, and `font-heading`. Avoid raw palette classes and separate
@@ -63,16 +63,16 @@ in COMPONENTS.md.
   (`outline`, `ghost`, `destructive`).
 
 Deprecated props and exports say so, with the replacement, in their JSDoc
-and their row in [COMPONENTS.md](./COMPONENTS.md).
+and their section in [COMPONENTS.md](./COMPONENTS.md#components).
 
-## Accessibility
+## Accessibility <a id="accessibility"></a>
 
 The target is WCAG 2.2 AA. The site's accessibility check runs axe-core's WCAG 2.2 A and AA rules against
 every Storybook story and every open overlay (menus, listboxes, dialogs,
 popovers, tooltips, toasts) in light and dark mode, checks that focus never
 lands in content an open overlay hides, and checks the theme's token pairs
 for text and non-text contrast in both themes (`npm run test:a11y --prefix
-site`), run locally before a push, not in CI. A violation fails the check. Automated checks do not replace
+site`), in CI on every pull request. A violation fails the check. Automated checks do not replace
 keyboard and screen-reader testing.
 
 - Text meets 4.5:1 against its background. The token pairs are tuned for it,
@@ -129,7 +129,7 @@ sentence case (no tracking, no uppercase) for titles that should read as
 words, such as dashboard cards and settings rows. Toasts use the same square corners
 and Alert's left padding, with a square close button inside the top-right
 corner. The toaster floats over the page at its `position`, anchored to the
-viewport; mount one near the app root. A plain `toast()` has no icon — status icons
+viewport; mount one near the app root. A plain `toast()` has no icon; status icons
 belong to `success`, `info`, `warning`, `error`, and `loading`. Tone colors
 the icon, title, and border, not the body.
 
@@ -174,6 +174,7 @@ COMPONENTS.md says how they lay out and when they show errors. Each field
 stacks label, control, hint, and error. Put the hint under the control, not
 between the label and the control, so a row of fields with `items-start`
 keeps the inputs on one top edge when only some fields have a hint, the
-same way errors already do. Pick other components by their rows there.
+same way errors already do. Pick other components by their **Use for**
+lines there.
 Domain data and application shells stay with the application: currency or
 timezone option lists, query-library error views, and WYSIWYG editors.

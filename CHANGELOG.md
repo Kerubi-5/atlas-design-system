@@ -2,13 +2,29 @@
 
 ## Unreleased
 
-Compiled JavaScript is smaller. Types, exports, and runtime behavior are
-unchanged.
+One less line of app setup, a component guide half the size, and a date
+time picker fix. Import paths, types, and props are unchanged.
 
-- The build keeps JSDoc on `.d.ts` (what editors show) and drops comments
-  from compiled `.js` files. size-limit compresses each JS file on its own, so
-  those comments cost budget and never execute. The whole-kit brotli size
-  falls from 74.96 kB to about 55.7 kB against the 75 kB gate.
+- `theme.css` tells Tailwind to scan the kit's compiled files itself. Apps
+  can delete their `@source "…/node_modules/atlas-react-kit/dist"` line;
+  keeping it does no harm.
+- COMPONENTS.md has one section per component: its subpath with the main
+  exports and options, then when to use it, when not to, and accessibility
+  notes. Each component's docs page shows that section, and the agent skill
+  points there instead of keeping its own table. The guide drops from
+  114 KB to 55 KB, mostly table padding.
+- Fixed: `DateTimePickerButton`'s hour and minute selects stay controlled
+  when a day is picked or cleared, so React no longer warns about a
+  component switching between uncontrolled and controlled.
+- `package.json` exports every public module through one `"./*"` pattern
+  instead of 70 entries. The same 70 import paths resolve; `internal/` and
+  the picker and field shells stay private.
+- For contributors: size budgets measure each module minified, which is
+  what apps ship (49.6 kB for the whole kit, against 52 kB), and the build is
+  plain `tsc` again. Git hooks install once per clone with
+  `npm run hooks`, not on every `npm ci`, which failed where git has
+  a global `core.hooksPath`. The shared doc-checks replace the repository's
+  own Markdown link checker.
 
 ## 1.5.0 - 2026-12-05
 

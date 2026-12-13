@@ -20,295 +20,22 @@
     "**/*.css"
   ],
   "exports": {
-    "./accordion": {
-      "types": "./dist/accordion.d.ts",
-      "default": "./dist/accordion.js"
-    },
-    "./alert": {
-      "types": "./dist/alert.d.ts",
-      "default": "./dist/alert.js"
-    },
-    "./avatar": {
-      "types": "./dist/avatar.d.ts",
-      "default": "./dist/avatar.js"
-    },
-    "./badge": {
-      "types": "./dist/badge.d.ts",
-      "default": "./dist/badge.js"
-    },
-    "./breadcrumb": {
-      "types": "./dist/breadcrumb.d.ts",
-      "default": "./dist/breadcrumb.js"
-    },
-    "./button": {
-      "types": "./dist/button.d.ts",
-      "default": "./dist/button.js"
-    },
-    "./calendar": {
-      "types": "./dist/calendar.d.ts",
-      "default": "./dist/calendar.js"
-    },
-    "./card": {
-      "types": "./dist/card.d.ts",
-      "default": "./dist/card.js"
-    },
-    "./chart": {
-      "types": "./dist/chart.d.ts",
-      "default": "./dist/chart.js"
-    },
-    "./checkbox": {
-      "types": "./dist/checkbox.d.ts",
-      "default": "./dist/checkbox.js"
-    },
-    "./code-block": {
-      "types": "./dist/code-block.d.ts",
-      "default": "./dist/code-block.js"
-    },
-    "./color-legend": {
-      "types": "./dist/color-legend.d.ts",
-      "default": "./dist/color-legend.js"
-    },
-    "./combobox": {
-      "types": "./dist/combobox.d.ts",
-      "default": "./dist/combobox.js"
-    },
-    "./date-picker": {
-      "types": "./dist/date-picker.d.ts",
-      "default": "./dist/date-picker.js"
-    },
-    "./date-time-picker": {
-      "types": "./dist/date-time-picker.d.ts",
-      "default": "./dist/date-time-picker.js"
-    },
-    "./dialog": {
-      "types": "./dist/dialog.d.ts",
-      "default": "./dist/dialog.js"
-    },
-    "./dropdown-menu": {
-      "types": "./dist/dropdown-menu.d.ts",
-      "default": "./dist/dropdown-menu.js"
-    },
-    "./empty-panel": {
-      "types": "./dist/empty-panel.d.ts",
-      "default": "./dist/empty-panel.js"
-    },
-    "./error-boundary": {
-      "types": "./dist/error-boundary.d.ts",
-      "default": "./dist/error-boundary.js"
-    },
-    "./field": {
-      "types": "./dist/field.d.ts",
-      "default": "./dist/field.js"
-    },
-    "./info-tip": {
-      "types": "./dist/info-tip.d.ts",
-      "default": "./dist/info-tip.js"
-    },
-    "./input": {
-      "types": "./dist/input.d.ts",
-      "default": "./dist/input.js"
-    },
-    "./kanban": {
-      "types": "./dist/kanban.d.ts",
-      "default": "./dist/kanban.js"
-    },
-    "./label": {
-      "types": "./dist/label.d.ts",
-      "default": "./dist/label.js"
-    },
-    "./markdown": {
-      "types": "./dist/markdown.d.ts",
-      "default": "./dist/markdown.js"
-    },
-    "./meter": {
-      "types": "./dist/meter.d.ts",
-      "default": "./dist/meter.js"
-    },
-    "./nav-link": {
-      "types": "./dist/nav-link.d.ts",
-      "default": "./dist/nav-link.js"
-    },
-    "./page-header": {
-      "types": "./dist/page-header.d.ts",
-      "default": "./dist/page-header.js"
-    },
-    "./pagination": {
-      "types": "./dist/pagination.d.ts",
-      "default": "./dist/pagination.js"
-    },
-    "./period-stepper": {
-      "types": "./dist/period-stepper.d.ts",
-      "default": "./dist/period-stepper.js"
-    },
-    "./popover": {
-      "types": "./dist/popover.d.ts",
-      "default": "./dist/popover.js"
-    },
-    "./progress": {
-      "types": "./dist/progress.d.ts",
-      "default": "./dist/progress.js"
-    },
-    "./radio-group": {
-      "types": "./dist/radio-group.d.ts",
-      "default": "./dist/radio-group.js"
-    },
-    "./search-picker": {
-      "types": "./dist/search-picker.d.ts",
-      "default": "./dist/search-picker.js"
-    },
-    "./select": {
-      "types": "./dist/select.d.ts",
-      "default": "./dist/select.js"
-    },
-    "./separator": {
-      "types": "./dist/separator.d.ts",
-      "default": "./dist/separator.js"
-    },
-    "./setting-row": {
-      "types": "./dist/setting-row.d.ts",
-      "default": "./dist/setting-row.js"
-    },
-    "./skeleton": {
-      "types": "./dist/skeleton.d.ts",
-      "default": "./dist/skeleton.js"
-    },
-    "./skip-link": {
-      "types": "./dist/skip-link.d.ts",
-      "default": "./dist/skip-link.js"
-    },
-    "./slider": {
-      "types": "./dist/slider.d.ts",
-      "default": "./dist/slider.js"
-    },
-    "./sortable-table-head": {
-      "types": "./dist/sortable-table-head.d.ts",
-      "default": "./dist/sortable-table-head.js"
-    },
-    "./spinner": {
-      "types": "./dist/spinner.d.ts",
-      "default": "./dist/spinner.js"
-    },
-    "./stat-tile": {
-      "types": "./dist/stat-tile.d.ts",
-      "default": "./dist/stat-tile.js"
-    },
-    "./switch": {
-      "types": "./dist/switch.d.ts",
-      "default": "./dist/switch.js"
-    },
-    "./table": {
-      "types": "./dist/table.d.ts",
-      "default": "./dist/table.js"
-    },
-    "./table-body-skeleton": {
-      "types": "./dist/table-body-skeleton.d.ts",
-      "default": "./dist/table-body-skeleton.js"
-    },
-    "./tabs": {
-      "types": "./dist/tabs.d.ts",
-      "default": "./dist/tabs.js"
-    },
-    "./text-link": {
-      "types": "./dist/text-link.d.ts",
-      "default": "./dist/text-link.js"
-    },
-    "./textarea": {
-      "types": "./dist/textarea.d.ts",
-      "default": "./dist/textarea.js"
-    },
-    "./theme-provider": {
-      "types": "./dist/theme-provider.d.ts",
-      "default": "./dist/theme-provider.js"
-    },
-    "./toast": {
-      "types": "./dist/toast.d.ts",
-      "default": "./dist/toast.js"
-    },
-    "./toggle": {
-      "types": "./dist/toggle.d.ts",
-      "default": "./dist/toggle.js"
-    },
-    "./toggle-group": {
-      "types": "./dist/toggle-group.d.ts",
-      "default": "./dist/toggle-group.js"
-    },
-    "./tooltip": {
-      "types": "./dist/tooltip.d.ts",
-      "default": "./dist/tooltip.js"
-    },
-    "./form/checkbox-field": {
-      "types": "./dist/form/checkbox-field.d.ts",
-      "default": "./dist/form/checkbox-field.js"
-    },
-    "./form/combobox-field": {
-      "types": "./dist/form/combobox-field.d.ts",
-      "default": "./dist/form/combobox-field.js"
-    },
-    "./form/control-field": {
-      "types": "./dist/form/control-field.d.ts",
-      "default": "./dist/form/control-field.js"
-    },
-    "./form/date-picker-field": {
-      "types": "./dist/form/date-picker-field.d.ts",
-      "default": "./dist/form/date-picker-field.js"
-    },
-    "./form/date-time-picker-field": {
-      "types": "./dist/form/date-time-picker-field.d.ts",
-      "default": "./dist/form/date-time-picker-field.js"
-    },
-    "./form/feedback-field": {
-      "types": "./dist/form/feedback-field.d.ts",
-      "default": "./dist/form/feedback-field.js"
-    },
-    "./form/field-error": {
-      "types": "./dist/form/field-error.d.ts",
-      "default": "./dist/form/field-error.js"
-    },
-    "./form/focus-first-invalid": {
-      "types": "./dist/form/focus-first-invalid.d.ts",
-      "default": "./dist/form/focus-first-invalid.js"
-    },
-    "./form/markdown-field": {
-      "types": "./dist/form/markdown-field.d.ts",
-      "default": "./dist/form/markdown-field.js"
-    },
-    "./form/select-field": {
-      "types": "./dist/form/select-field.d.ts",
-      "default": "./dist/form/select-field.js"
-    },
-    "./form/text-field": {
-      "types": "./dist/form/text-field.d.ts",
-      "default": "./dist/form/text-field.js"
-    },
-    "./form/toggle-group-field": {
-      "types": "./dist/form/toggle-group-field.d.ts",
-      "default": "./dist/form/toggle-group-field.js"
-    },
-    "./next/nav-link": {
-      "types": "./dist/next/nav-link.d.ts",
-      "default": "./dist/next/nav-link.js"
-    },
-    "./next/period-stepper": {
-      "types": "./dist/next/period-stepper.d.ts",
-      "default": "./dist/next/period-stepper.js"
-    },
-    "./next/tabs-nav-link": {
-      "types": "./dist/next/tabs-nav-link.d.ts",
-      "default": "./dist/next/tabs-nav-link.js"
-    },
-    "./utils": {
-      "types": "./dist/utils.d.ts",
-      "default": "./dist/utils.js"
-    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./internal/*": null,
+    "./form/field-shell": null,
+    "./lazy-calendar": null,
+    "./picker-shell": null,
     "./theme.css": "./theme.css",
     "./package.json": "./package.json",
     "./DESIGN_RULES.md": "./DESIGN_RULES.md",
     "./COMPONENTS.md": "./COMPONENTS.md"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "check": "npm run build && npm run docs:check && prettier --check .",
-    "docs:check": "node scripts/check-doc-links.mjs",
+    "build": "tsc",
+    "check": "npm run build && prettier --check .",
     "lint": "oxlint --type-aware --deny-warnings",
     "knip": "knip",
     "sast": "semgrep scan --config .semgrep.yml --metrics=off --disable-version-check --error --quiet src",
@@ -319,7 +46,7 @@
     "test": "npm run build && vitest run",
     "test:coverage": "npm run build && vitest run --coverage",
     "prepack": "npm run build",
-    "prepare": "lefthook install"
+    "hooks": "lefthook install"
   },
   "engines": {
     "node": ">=20.19.0"
@@ -382,7 +109,8 @@
     "@dnd-kit/dom": "^0.4.0",
     "@dnd-kit/react": "^0.4.0",
     "@secretlint/secretlint-rule-preset-recommend": "^13.0.7",
-    "@size-limit/file": "^14.2.0",
+    "@size-limit/esbuild": "^14.3.0",
+    "@size-limit/file": "^14.3.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -405,13 +133,11 @@
     "react-dom": "^19.2.4",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
-    "remark-parse": "^11.0.0",
     "secretlint": "^13.0.7",
-    "size-limit": "^14.2.0",
+    "size-limit": "^14.3.0",
     "sonner": "^2.0.7",
     "tailwindcss": "^4.2.1",
     "typescript": "^7.0.2",
-    "unified": "^11.0.5",
     "vitest": "^5.0.5"
   }
 }

@@ -1,5 +1,9 @@
 @import "tw-animate-css";
 
+/* Tailwind scans the kit's compiled components for the classes they use, so
+   apps need no @source line of their own. Relative to this file. */
+@source "./dist";
+
 /* Custom state variants adapted from shadcn/ui (MIT); see NOTICE. */
 @custom-variant data-open {
   &:where([data-state="open"]),

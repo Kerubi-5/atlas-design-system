@@ -1,5 +1,5 @@
-# Git hooks for every contributor, people and AI agents alike. `npm ci`
-# installs them (the `prepare` script). CONTRIBUTING.md says where each
+# Git hooks for every contributor, people and AI agents alike. Install them
+# once per clone with `npm run hooks`. CONTRIBUTING.md says where each
 # tool's rules live and how a person can skip the hooks in an emergency.
 pre-commit:
   parallel: true
