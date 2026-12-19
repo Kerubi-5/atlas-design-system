@@ -9,14 +9,12 @@
         "src/form/*.{ts,tsx}",
         "!src/form/field-shell.tsx",
         "src/next/*.tsx",
-        "scripts/*.mjs",
         "test/**/*.{ts,tsx}"
       ],
       "project": [
         "src/**/*.{ts,tsx}",
         "stories/**/*.{ts,tsx}",
-        "test/**/*.{ts,tsx}",
-        "scripts/*.mjs"
+        "test/**/*.{ts,tsx}"
       ]
     },
     "site": {

@@ -31,3 +31,40 @@ jobs:
       # The same gate the pre-push hook runs (lefthook.yml).
       - run: npm run gate
       - run: npm pack --dry-run
+
+  # The browser checks. Screenshot baselines are Linux renders, so only this
+  # job can confirm them. A run takes about 15 to 25 minutes. Pinned to the
+  # Ubuntu the baselines were rendered on; Playwright 1.56 cannot install
+  # Chromium on ubuntu-latest (26.04).
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix site
+      # Storybook build, then its tests (stories, usage sections, redirects).
+      - run: npm run build --prefix site
+      - name: Install Chromium for the browser checks
+        working-directory: site
+        run: npx playwright install --with-deps chromium
+      - name: Accessibility check (axe, WCAG 2.2 AA, light and dark)
+        run: npm run test:a11y --prefix site
+      - name: Screenshot comparison
+        run: npm run test:visual --prefix site
+      - name: Upload screenshot diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-diffs
+          path: |
+            site/playwright-report
+            site/test-results
+          retention-days: 7

@@ -1,8 +1,11 @@
 import { readFile, readdir, access } from "node:fs/promises"
 import { execFile } from "node:child_process"
 import { resolve } from "node:path"
+import { pathToFileURL } from "node:url"
 import { promisify } from "node:util"
 import { describe, expect, it } from "vitest"
+
+import { moduleName, publicModules, srcModules } from "./repo-files.js"
 
 const root = resolve(import.meta.dirname, "..")
 const runNode = promisify(execFile)
@@ -10,36 +13,9 @@ const manifest = JSON.parse(
   await readFile(resolve(root, "package.json"), "utf8")
 )
 
-const components = Object.entries(manifest.exports)
-  .filter(([, target]) => typeof target === "object")
-  .map(([path]) => path.slice(2))
-
-/**
- * Modules under `src/` that are not public entries: pieces the public
- * modules share, like `internal/`, but kept beside their owners. knip.json
- * lists them as `!src/…` exclusions from its entry files.
- */
-const knip = JSON.parse(await readFile(resolve(root, "knip.json"), "utf8"))
-const INTERNAL = new Set(
-  (knip.workspaces["."].entry as string[])
-    .filter((pattern) => pattern.startsWith("!src/"))
-    .map((pattern) => pattern.slice("!src/".length).replace(/\.tsx?$/, ""))
-)
-
-/** Public module name → its source file, for every module `src/` holds. */
-async function sourceFiles() {
-  const files = new Map<string, string>()
-  for (const dir of ["", "form/", "next/"]) {
-    for (const file of await readdir(resolve(root, "src", dir))) {
-      const match = /^([^.]+)\.tsx?$/.exec(file)
-      if (!match || INTERNAL.has(`${dir}${match[1]}`)) continue
-      files.set(`${dir}${match[1]}`, resolve(root, "src", dir, file))
-    }
-  }
-  return files
-}
-
-const sources = await sourceFiles()
+/** Public entry name (`button`, `form/text-field`) → its source file. */
+const sources = publicModules()
+const components = [...sources.keys()]
 
 /** Feature entries that may import optional peers. Everything else is core. */
 const featureEntries = new Set([
@@ -161,10 +137,43 @@ describe("published modules", () => {
     ])
   })
 
-  it("exports every public module in src/ and nothing else", () => {
-    // A new src/ module without a package.json export, or an export whose
-    // module is gone, fails here instead of in an app's import.
-    expect([...components].sort()).toEqual([...sources.keys()].sort())
+  it("exports every public module in src/ and nothing else", async () => {
+    // Resolve every src/ module by package name, as an app's import does:
+    // public ones reach dist/, internal ones are blocked by a null entry.
+    const names = srcModules().map(([file]) => moduleName(file))
+    const { stdout } = await runNode(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `for (const name of ${JSON.stringify(names)}) { let to; try { to = import.meta.resolve("atlas-react-kit/" + name) } catch (error) { to = error.code } console.log(name, to) }`,
+      ],
+      { cwd: root }
+    )
+    const resolved = Object.fromEntries(
+      stdout
+        .trim()
+        .split("\n")
+        .map((line) => line.split(" "))
+    )
+    for (const name of names) {
+      expect(resolved[name], name).toBe(
+        sources.has(name)
+          ? pathToFileURL(resolve(root, `dist/${name}.js`)).href
+          : "ERR_PACKAGE_PATH_NOT_EXPORTED"
+      )
+    }
+    expect(components).toContain("button")
+    expect(components).not.toContain("picker-shell")
+    // knip treats the same top-level internal modules as non-entries.
+    const knip = JSON.parse(await readFile(resolve(root, "knip.json"), "utf8"))
+    const knipInternal = (knip.workspaces["."].entry as string[])
+      .filter((pattern) => pattern.startsWith("!src/"))
+      .map((pattern) => pattern.slice("!src/".length).replace(/\.tsx?$/, ""))
+    const nullEntries = Object.keys(manifest.exports)
+      .filter((key) => manifest.exports[key] === null && !key.endsWith("/*"))
+      .map((key) => key.slice(2))
+    expect(knipInternal.sort()).toEqual(nullEntries.sort())
   })
 
   it("documents each feature entry's install with the kit's peer ranges", async () => {
@@ -191,14 +200,13 @@ describe("published modules", () => {
   })
 
   it("exports compiled JavaScript and declarations for every public module", async () => {
+    expect(manifest.exports["./*"]).toEqual({
+      types: "./dist/*.d.ts",
+      default: "./dist/*.js",
+    })
     for (const name of components) {
-      const entry = manifest.exports[`./${name}`]
-      expect(entry).toEqual({
-        types: `./dist/${name}.d.ts`,
-        default: `./dist/${name}.js`,
-      })
-      await access(resolve(root, entry.types))
-      await access(resolve(root, entry.default))
+      await access(resolve(root, `dist/${name}.d.ts`))
+      await access(resolve(root, `dist/${name}.js`))
     }
     expect(manifest.exports["./theme.css"]).toBe("./theme.css")
     for (const name of optionalPeers) {
@@ -265,10 +273,7 @@ describe("published modules", () => {
 
   it("keeps QCheck's entries public and core", () => {
     for (const name of qcheckEntries) {
-      expect(
-        manifest.exports[`./${name}`],
-        `${name} must stay a public entry`
-      ).toBeDefined()
+      expect(components, `${name} must stay a public entry`).toContain(name)
       expect(featureEntries.has(name), `${name} must stay a core entry`).toBe(
         false
       )

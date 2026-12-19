@@ -24,3 +24,35 @@ export function srcModules() {
     .filter((file) => /\.tsx?$/.test(file) && !file.endsWith(".d.ts"))
     .map((file) => [file, readRepoFile(path.join("src", file))] as const)
 }
+
+/** A `src/` file's module name, as in an import path (`form/text-field`). */
+export function moduleName(file: string) {
+  return file
+    .replace(/\.tsx?$/, "")
+    .split(path.sep)
+    .join("/")
+}
+
+/**
+ * The package's public entries, name → absolute source file: every `src/`
+ * module that package.json's `"./*"` export reaches, minus its `null` entries
+ * (`internal/` and the shells kept beside their owners).
+ */
+export function publicModules() {
+  const { exports } = JSON.parse(readRepoFile("package.json")) as {
+    exports: Record<string, unknown>
+  }
+  const blocked = Object.keys(exports)
+    .filter((key) => exports[key] === null)
+    .map((key) => key.slice(2))
+  const isBlocked = (name: string) =>
+    blocked.some((key) =>
+      key.endsWith("/*") ? name.startsWith(key.slice(0, -1)) : name === key
+    )
+  return new Map(
+    srcModules()
+      .map(([file]) => [moduleName(file), path.join(repoRoot, "src", file)])
+      .filter(([name]) => !isBlocked(name!))
+      .sort(([a], [b]) => a!.localeCompare(b!)) as [string, string][]
+  )
+}

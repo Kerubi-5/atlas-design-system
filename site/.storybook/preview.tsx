@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from "react"
+import { type PropsWithChildren, Suspense, use } from "react"
 import type { Preview, ReactRenderer } from "@storybook/react-vite"
 import {
   Controls,
@@ -31,8 +31,41 @@ import {
   ScrollRegion,
 } from "../src/docs-blocks.js"
 import { rewriteDocLinks } from "../src/lib/docs.js"
-import { beta, usage } from "../src/lib/usage.js"
+import { beta, sectionNames, usage } from "../src/lib/usage.js"
 import "../src/styles.css"
+
+type IndexEntry = { id: string; title: string; type: string }
+
+/**
+ * Docs page ids by component name (`Select` → `forms-select--docs`), from
+ * the index Storybook serves beside this preview.
+ */
+const docsPages = fetch("./index.json")
+  .then((response) => response.json())
+  .then(
+    ({ entries }: { entries: Record<string, IndexEntry> }) =>
+      new Map(
+        Object.values(entries)
+          .filter(({ type }) => type === "docs")
+          .map(({ title, id }) => [title.split("/").at(-1), id])
+      )
+  )
+
+/**
+ * Guidance links to another component's section of COMPONENTS.md open that
+ * component's docs page, with its examples; the rest go to the guides.
+ */
+function UsageMarkdown({ markdown }: { markdown: string }) {
+  const pages = use(docsPages)
+  const linked = markdown.replace(
+    /\]\(\.\/COMPONENTS\.md#([\w-]+)\)/g,
+    (link, id: string) => {
+      const page = pages.get(sectionNames.get(id))
+      return page ? `](/docs/${page})` : link
+    }
+  )
+  return <DocsMarkdown>{rewriteDocLinks(linked)}</DocsMarkdown>
+}
 
 /** "Usage" guidance for the component this docs page documents. */
 function UsageBlock() {
@@ -47,7 +80,9 @@ function UsageBlock() {
   return (
     <>
       <Heading>Usage</Heading>
-      <DocsMarkdown>{rewriteDocLinks(status + guidance)}</DocsMarkdown>
+      <Suspense fallback={null}>
+        <UsageMarkdown markdown={status + guidance} />
+      </Suspense>
     </>
   )
 }

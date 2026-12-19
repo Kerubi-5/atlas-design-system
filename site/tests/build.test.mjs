@@ -3,6 +3,7 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import test from "node:test"
 
+import { publicModules } from "../../test/repo-files.ts"
 import { distDir as output, repoRoot, siteRoot } from "./serve.mjs"
 import { sidebarGroups } from "./sidebar-groups.mjs"
 
@@ -10,18 +11,12 @@ import { sidebarGroups } from "./sidebar-groups.mjs"
 const read = (...segments) => fs.readFile(path.join(...segments), "utf8")
 const readJson = async (...segments) => JSON.parse(await read(...segments))
 
-const kit = await readJson(repoRoot, "package.json")
-
-const skipExports = new Set([
-  "./theme.css",
-  "./package.json",
-  "./DESIGN_RULES.md",
-  "./COMPONENTS.md",
-  // Helpers and the Next adapter are not mountable Storybook canvases.
-  "./utils",
-  "./next/nav-link",
-  "./next/period-stepper",
-  "./next/tabs-nav-link",
+// Helpers and the Next adapter are not mountable Storybook canvases.
+const notCanvases = new Set([
+  "utils",
+  "next/nav-link",
+  "next/period-stepper",
+  "next/tabs-nav-link",
 ])
 
 /** The meta title of a story file (the first `title:` in the file). */
@@ -65,23 +60,6 @@ test("the manager theme uses AA muted colors for shortcut hints", async () => {
   assert.match(theme, /dark: "#c8c8c8"/)
   assert.match(manager, /textMutedColor: MANAGER_MUTED\.light/)
   assert.match(manager, /barTextColor: MANAGER_MUTED\.light/)
-})
-
-test("the site publishes its generated docs and package-entry index", async () => {
-  const index = await readJson(output, "docs-index.json")
-  assert.equal(index.schemaVersion, 1)
-  assert.equal(index.package.name, kit.name)
-  assert.equal(index.package.version, kit.version)
-  assert.ok(index.components.includes("search-picker"))
-  assert.ok(
-    index.documents.some(
-      (document) =>
-        document.path === "COMPONENTS.md" &&
-        document.headings.some(
-          (heading) => heading.anchor === "optional-peer-dependencies"
-        )
-    )
-  )
 })
 
 test("the site ships its own icon set", async () => {
@@ -189,13 +167,12 @@ test("every visual kit export is imported by a Storybook story", async () => {
   ).join("\n")
   const haystack = `${storySources}\n${preview}\n${rootStorySources}`
 
-  for (const exported of Object.keys(kit.exports)) {
-    if (skipExports.has(exported)) continue
-    const modulePath = exported.replace("./", "")
+  for (const name of publicModules().keys()) {
+    if (notCanvases.has(name)) continue
     assert.match(
       haystack,
-      new RegExp(`src/${modulePath}\\.js`),
-      `${exported} has a story import`
+      new RegExp(`src/${name}\\.js`),
+      `${name} has a story import`
     )
   }
 })
@@ -205,37 +182,25 @@ function storyIdFromPath(storyPath) {
   return /^\/(?:docs|story)\/([\w-]+--[\w-]+)$/.exec(storyPath)?.[1]
 }
 
-test("every component story has usage guidance", async () => {
+test("every component story has usage guidance in COMPONENTS.md", async () => {
   const storiesDir = path.join(siteRoot, "stories")
-  const usageSource = await read(siteRoot, "src/lib/usage.ts")
-  const keys = new Set(
-    [...usageSource.matchAll(/^  (?:"([^"]+)"|(\w+)): `/gm)].map(
-      (match) => match[1] ?? match[2]
-    )
+  // Its docs page shows the component's `### Name` section (src/lib/usage.ts).
+  const guide = await read(repoRoot, "COMPONENTS.md")
+  const sections = new Map(
+    [
+      ...guide.matchAll(/^### (.+?) <a id="[\w-]+"><\/a>\n([\s\S]*?)(?=^##)/gm),
+    ].map((match) => [match[1], match[2]])
   )
   for (const file of await fs.readdir(storiesDir)) {
     if (!file.endsWith(".stories.tsx")) continue
     const source = await read(storiesDir, file)
     const [group, name] = storyTitle(source).split("/")
     if (group === "Examples" || name === "Tokens") continue
-    assert.ok(keys.has(name), `${file}: add "${name}" to src/lib/usage.ts`)
-  }
-})
-
-test("usage guidance links point at a published guide heading", async () => {
-  const usageSource = await read(siteRoot, "src/lib/usage.ts")
-  const index = await readJson(output, "docs-index.json")
-  const links = [...usageSource.matchAll(/\]\(\.\/([^)#]+)(?:#([^)]+))?\)/g)]
-  assert.ok(links.length > 0, "usage.ts links to the guides")
-  for (const [link, file, anchor] of links) {
-    const guide = index.documents.find((document) => document.path === file)
-    assert.ok(guide, `${link}: ${file} is a published guide`)
-    if (anchor) {
-      assert.ok(
-        guide.headings.some((heading) => heading.anchor === anchor),
-        `${link}: ${file} has a #${anchor} heading`
-      )
-    }
+    assert.match(
+      sections.get(name) ?? "",
+      /^\*\*Use for\*\*/m,
+      `${file}: COMPONENTS.md needs a "### ${name}" section with **Use for**`
+    )
   }
 })
 
@@ -336,14 +301,12 @@ test("redirects and doc cross-links point at indexed entries", async () => {
     (match) => match[1]
   )
   assert.ok(targets.length >= 3, "docs.ts maps the markdown guides")
-  for (const file of ["stories/docs/start-here.mdx", "src/lib/usage.ts"]) {
-    const source = await read(siteRoot, file)
-    targets.push(
-      ...[...source.matchAll(/\]\((\/(?:docs|story)\/[^)]+)\)/g)].map(
-        (match) => match[1]
-      )
+  const startHere = await read(siteRoot, "stories/docs/start-here.mdx")
+  targets.push(
+    ...[...startHere.matchAll(/\]\((\/(?:docs|story)\/[^)]+)\)/g)].map(
+      (match) => match[1]
     )
-  }
+  )
   for (const target of targets) {
     assert.doesNotMatch(target, /\?path=/, `${target} is a bare story path`)
     const id = storyIdFromPath(target)

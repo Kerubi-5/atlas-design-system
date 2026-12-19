@@ -1,7 +1,8 @@
-import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { describe, expect, it } from "vitest"
+
+import { publicModules } from "./repo-files.js"
 
 /**
  * The 1.0 contract, frozen. Every runtime export of every package entry is
@@ -12,22 +13,14 @@ import { describe, expect, it } from "vitest"
  * CONTRIBUTING.md. Runs against `dist/`, which is what npm ships.
  */
 const root = resolve(import.meta.dirname, "..")
-const manifest = JSON.parse(
-  await readFile(resolve(root, "package.json"), "utf8")
-)
-
-const entries = Object.entries(
-  manifest.exports as Record<string, string | { default: string }>
-)
-  .filter(([, target]) => typeof target === "object")
-  .map(([path, target]) => [path, (target as { default: string }).default])
 
 describe("public API surface", () => {
   it("lists every runtime export per entry point", async () => {
     const surface: Record<string, string[]> = {}
-    for (const [path, file] of entries) {
-      const mod = await import(pathToFileURL(resolve(root, file)).href)
-      surface[path] = Object.keys(mod).sort()
+    for (const name of publicModules().keys()) {
+      const file = resolve(root, `dist/${name}.js`)
+      const mod = await import(pathToFileURL(file).href)
+      surface[`./${name}`] = Object.keys(mod).sort()
     }
     expect(surface).toMatchSnapshot()
   })

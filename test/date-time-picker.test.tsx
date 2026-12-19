@@ -125,6 +125,38 @@ describe("DateTimePickerButton", () => {
     ).toBeInTheDocument()
   })
 
+  it("keeps the time selects controlled from empty, through a day, to cleared", async () => {
+    // Empty means "" (no value), never undefined: a Select that switches
+    // between uncontrolled and controlled warns and can show a stale value.
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    try {
+      const user = createUser()
+      render(<DateTimePickerHarness />)
+      const trigger = screen.getByRole("button", {
+        name: "Pick a date and time",
+      })
+      await user.click(trigger)
+      expect(await screen.findByRole("grid")).toBeVisible()
+      await user.click(getDayButton(day(15)))
+      expect(screen.getByRole("combobox", { name: "Hour" })).toHaveTextContent(
+        "00"
+      )
+      await user.click(screen.getByRole("button", { name: "Clear" }))
+      await waitForNoRole("grid")
+      await user.click(trigger)
+      expect(await screen.findByRole("grid")).toBeVisible()
+      expect(screen.getByRole("combobox", { name: "Hour" })).toHaveTextContent(
+        "––"
+      )
+      const switches = warn.mock.calls
+        .map((call) => call.join(" "))
+        .filter((message) => message.includes("is changing from"))
+      expect(switches).toEqual([])
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
   it("keeps the value and the popover when the selected day is clicked again", async () => {
     const { user, onChange, trigger } = await openAfternoon()
 

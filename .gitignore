@@ -4,6 +4,5 @@ dist/
 .next/
 coverage/
 release-artifacts/
-site/public/docs-index.json
 test-results/
 playwright-report/
