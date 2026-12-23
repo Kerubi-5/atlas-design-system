@@ -36,8 +36,12 @@ function positionBetween({ beforePosition, afterPosition }: KanbanDropTarget) {
   return (beforePosition + afterPosition) / 2
 }
 
-/** A board that keeps its own items; a real app writes `onMove` to its store. */
-export function KanbanStory() {
+/**
+ * A board that keeps its own items; a real app writes `onMove` to its store.
+ * `withFinish` adds the Finish rail. The finish region stays aria-hidden
+ * until a drag starts, so Playwright `getByRole` will not see it on press.
+ */
+export function KanbanStory({ withFinish = false }: { withFinish?: boolean }) {
   const [deals, setDeals] = React.useState(initialDeals)
 
   const moveDeal = React.useCallback(
@@ -70,6 +74,7 @@ export function KanbanStory() {
       getColumnId={getColumnId}
       onMove={moveDeal}
       onCardClick={openDeal}
+      onComplete={withFinish ? removeDeal : undefined}
       onDelete={removeDeal}
       renderCard={renderCard}
       emptyLabel="No deals here"
