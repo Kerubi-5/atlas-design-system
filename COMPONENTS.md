@@ -115,9 +115,9 @@ One section per component: each import subpath with its main exports and options
 
 ### Chart <a id="chart"></a>
 
-- `chart`: `chartFrame(height, { width?, padding? })` (viewBox and plot box: `left`, `right`, `top`, `bottom`, `plotWidth`, `plotHeight`, `viewBox`), `niceCeil`, `niceTicks`, `scaleLinear`, `linePath`, `roundedTopBarPath`, `compactNumber`, `indexAtPlotX`, `stepIndex`, `useChartScrub({ frame, steps, min, max })` (pointer and arrow-key crosshair; Escape clears), `ChartYAxisGrid` (`frame`, `yMax`, optional `tickCount`, `format`; by default 4 or 5 steps, whichever the labels show exactly), `ChartTooltip` (`xPct`, `yPct`; `role="status"`; flips left past 55%), `ChartTooltipRow`, `ChartLegend`, `ChartLegendKey` (`swatchClassName`, `dashed`). No chart library; draw the series in your own `<svg>`.
+- `chart`: `useChartFrame(height, { padding? })` (`{ frame, plotProps }`: a frame as wide as the chart's box; spread `plotProps` on the `<svg>`'s unpadded parent), `chartFrame(height, { width?, padding? })` (the frame alone: `left`, `right`, `top`, `bottom`, `plotWidth`, `plotHeight`, `viewBox`; at a fixed width its labels shrink with the chart on phones), `niceCeil`, `niceTicks`, `scaleLinear`, `linePath`, `roundedTopBarPath`, `compactNumber`, `indexAtPlotX`, `stepIndex`, `useChartScrub({ frame, steps, min, max })` (pointer and arrow-key crosshair; Escape clears), `ChartYAxisGrid` (`frame`, `yMax`, optional `tickCount`, `format`; by default 4 or 5 steps, whichever the labels show exactly), `ChartTooltip` (`xPct`, `yPct`; `role="status"`; flips left past 55%), `ChartTooltipRow`, `ChartLegend`, `ChartLegendKey` (`swatchClassName`, `dashed`). No chart library; draw the series in your own `<svg>`.
 
-**Use for** small SVG charts you draw yourself: `chartFrame` sets the plot box, `ChartYAxisGrid` the axis, `useChartScrub` the crosshair, and `ChartTooltip` / `ChartLegend` the readout.
+**Use for** small SVG charts you draw yourself: `useChartFrame` sets the plot box, `ChartYAxisGrid` the axis, `useChartScrub` the crosshair, and `ChartTooltip` / `ChartLegend` the readout.
 
 **Not for** dashboards that need zoom, brushing, or many chart types (use a charting library).
 

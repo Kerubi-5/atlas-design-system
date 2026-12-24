@@ -65,6 +65,7 @@ exports[`public API surface > lists every runtime export per entry point 1`] = `
     "roundedTopBarPath",
     "scaleLinear",
     "stepIndex",
+    "useChartFrame",
     "useChartScrub",
   ],
   "./checkbox": [

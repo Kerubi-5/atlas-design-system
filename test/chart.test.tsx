@@ -1,5 +1,5 @@
-import { fireEvent } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { act, fireEvent } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
   ChartLegend,
@@ -16,11 +16,12 @@ import {
   roundedTopBarPath,
   scaleLinear,
   stepIndex,
+  useChartFrame,
   useChartScrub,
   type ChartFrame,
 } from "../src/chart.js"
 
-import { render, screen } from "./helpers.js"
+import { RecordingObserver, render, screen } from "./helpers.js"
 
 describe("chartFrame", () => {
   it("derives the plot box from the view size and padding", () => {
@@ -308,5 +309,53 @@ describe("useChartScrub", () => {
     expect(output).toHaveTextContent("0")
     fireEvent.pointerLeave(plot)
     expect(output).toHaveTextContent("none")
+  })
+})
+
+function FrameProbe() {
+  const { frame, plotProps } = useChartFrame(200, { padding: { left: 48 } })
+  return (
+    <div {...plotProps} data-testid="box">
+      {frame.left} of {frame.width}
+    </div>
+  )
+}
+
+describe("useChartFrame", () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    RecordingObserver.instances = []
+  })
+
+  it("follows its box's width, keeping the last one while the box is hidden", () => {
+    vi.stubGlobal("ResizeObserver", RecordingObserver)
+    const clientWidth = vi
+      .spyOn(Element.prototype, "clientWidth", "get")
+      .mockReturnValue(326)
+    const { unmount } = render(<FrameProbe />)
+    const box = screen.getByTestId("box")
+    const observer = RecordingObserver.instances[0]!
+    expect(observer.observe).toHaveBeenCalledWith(box)
+    expect(box).toHaveTextContent("48 of 326")
+
+    clientWidth.mockReturnValue(500)
+    act(() => observer.resize())
+    expect(box).toHaveTextContent("48 of 500")
+
+    clientWidth.mockReturnValue(0)
+    act(() => observer.resize())
+    expect(box).toHaveTextContent("48 of 500")
+
+    unmount()
+    expect(observer.disconnect).toHaveBeenCalledTimes(1)
+  })
+
+  it("starts at the default width in a box of the frame's height", () => {
+    vi.stubGlobal("ResizeObserver", undefined)
+    render(<FrameProbe />)
+    const box = screen.getByTestId("box")
+    expect(box).toHaveTextContent("48 of 640")
+    expect(box).toHaveStyle({ height: "200px" })
   })
 })

@@ -154,6 +154,23 @@ export function stubMatchMedia(
 }
 
 /**
+ * Records the `ResizeObserver`s a test makes; `resize()` reports a change.
+ * Set it on the global in the test, then empty `instances` after it.
+ */
+export class RecordingObserver implements ResizeObserver {
+  static instances: RecordingObserver[] = []
+  observe = vi.fn()
+  unobserve = vi.fn()
+  disconnect = vi.fn()
+  resize: () => void
+
+  constructor(callback: ResizeObserverCallback) {
+    this.resize = () => callback([], this)
+    RecordingObserver.instances.push(this)
+  }
+}
+
+/**
  * Spy on `scrollIntoView` for the rest of one test; `mock.instances` are
  * the elements scrolled, in order.
  */

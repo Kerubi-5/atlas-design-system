@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import { onResize } from "./on-resize.js"
+
 /**
  * True while the element's content is wider than its box. Re-checked when
  * the container or its content resizes. Used so a horizontal scroller can
@@ -16,17 +18,13 @@ export function useHorizontalOverflow(
 
   React.useEffect(() => {
     const element = ref.current
-    if (!element || typeof ResizeObserver === "undefined") return
+    if (!element) return
     const check = () =>
       setOverflowing(
         element.scrollWidth > element.clientWidth + 1 ||
           (orTaller && element.scrollHeight > element.clientHeight + 1)
       )
-    check()
-    const observer = new ResizeObserver(check)
-    observer.observe(element)
-    if (element.firstElementChild) observer.observe(element.firstElementChild)
-    return () => observer.disconnect()
+    return onResize(check, element, element.firstElementChild)
   }, [ref, orTaller])
 
   return overflowing

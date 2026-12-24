@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { clamp } from "./internal/math.js"
+import { onResize } from "./internal/on-resize.js"
 import { overlaySurface } from "./internal/overlay-styles.js"
 import { cn } from "./utils.js"
 
@@ -33,6 +34,15 @@ const defaultPadding: ChartPadding = {
   left: 40,
 }
 
+const defaultWidth = 640
+
+type ChartFrameOptions = {
+  /** The chart's width in viewBox units. Default 640. */
+  width?: number
+  /** Overrides for any side of the default padding. */
+  padding?: Partial<ChartPadding>
+}
+
 /** A chart's viewBox and the plot box inside it, in viewBox units. */
 export type ChartFrame = {
   /** The whole chart's width. */
@@ -57,20 +67,12 @@ export type ChartFrame = {
 
 /**
  * Frame for a chart `height` units tall. Charts that share a `width` and
- * padding line up when stacked. The SVG scales to its box, so these are
- * viewBox units, not pixels.
+ * padding line up when stacked. The SVG scales to its box, text included;
+ * `useChartFrame` keeps one unit at one pixel.
  */
 export function chartFrame(
   height: number,
-  {
-    width = 640,
-    padding,
-  }: {
-    /** The chart's width in viewBox units. Default 640. */
-    width?: number
-    /** Overrides for any side of the default padding. */
-    padding?: Partial<ChartPadding>
-  } = {}
+  { width = defaultWidth, padding }: ChartFrameOptions = {}
 ): ChartFrame {
   const pad = { ...defaultPadding, ...padding }
   const plotWidth = width - pad.left - pad.right
@@ -158,8 +160,7 @@ export function roundedTopBarPath(
 }
 
 function trimZero(n: number): string {
-  const fixed = n.toFixed(1)
-  return fixed.endsWith(".0") ? fixed.slice(0, -2) : fixed
+  return String(Number(n.toFixed(1)))
 }
 
 /** Short axis label, to one decimal: 0.5 → "0.5", 1500 → "1.5k", 2000000 → "2M". */
@@ -206,6 +207,30 @@ export function stepIndex(
 ): number {
   if (current === null) return min
   return clamp(current + delta, min, max)
+}
+
+/**
+ * A `chartFrame` as wide as the box around the chart, so labels keep their
+ * size on a phone instead of shrinking with the SVG. Spread `plotProps` on the
+ * `<svg>`'s parent and give it no padding: they measure its width and set the
+ * frame's height, so nothing moves once the width is known (640 until then).
+ */
+export function useChartFrame(
+  height: number,
+  options?: Pick<ChartFrameOptions, "padding">
+) {
+  const [width, setWidth] = React.useState(defaultWidth)
+  const ref = React.useCallback((box: HTMLElement | null) => {
+    if (!box) return
+    return onResize(() => {
+      // 0 while hidden, for example in a closed tab: keep the last width.
+      if (box.clientWidth) setWidth(box.clientWidth)
+    }, box)
+  }, [])
+  return {
+    frame: chartFrame(height, { ...options, width }),
+    plotProps: { ref, style: { height } },
+  }
 }
 
 /**
