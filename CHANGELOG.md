@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-One less line of app setup, a component guide half the size, and a date
-time picker fix. Import paths, types, and props are unchanged.
+One less line of app setup, a component guide half the size, and fixes for
+chart axis labels and the date time picker. Import paths, types, and props
+are unchanged.
 
 - `theme.css` tells Tailwind to scan the kit's compiled files itself. Apps
   can delete their `@source "…/node_modules/atlas-react-kit/dist"` line;
@@ -16,6 +17,12 @@ time picker fix. Import paths, types, and props are unchanged.
 - Fixed: `DateTimePickerButton`'s hour and minute selects stay controlled
   when a day is picked or cleared, so React no longer warns about a
   component switching between uncontrolled and controlled.
+- Fixed: `ChartYAxisGrid` labels match their gridlines. A chart topping out
+  at 2,500 read "1.3k" on the 1,250 line, and one at 2 read "0 1 1 2 2".
+  `niceTicks` now takes 4 or 5 steps, whichever lands on round values (0,
+  500, 1k, 1.5k, 2k, 2.5k), so some charts gain a gridline; `niceCeil` and
+  an explicit `tickCount` work as before. `compactNumber` keeps one decimal
+  below 1,000 (0.5 stays "0.5", not "1").
 - `package.json` exports every public module through one `"./*"` pattern
   instead of 70 entries. The same 70 import paths resolve; `internal/` and
   the picker and field shells stay private.

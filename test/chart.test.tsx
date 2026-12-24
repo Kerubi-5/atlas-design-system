@@ -56,8 +56,25 @@ describe("niceCeil", () => {
 
 describe("niceTicks", () => {
   it("spans 0..ceiling evenly", () => {
-    expect(niceTicks(48_000)).toEqual([0, 12_500, 25_000, 37_500, 50_000])
+    expect(niceTicks(48_000)).toEqual([
+      0, 10_000, 20_000, 30_000, 40_000, 50_000,
+    ])
+    expect(niceTicks(1)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1])
     expect(niceTicks(9, 2)).toEqual([0, 5, 10])
+  })
+
+  it("lands on values their compact labels show exactly", () => {
+    const wrong: string[] = []
+    for (let max = 1; max <= 2_000_000; max = Math.ceil(max * 1.003)) {
+      for (const tick of niceTicks(max)) {
+        const label = compactNumber(tick)
+        const unit = label.endsWith("M") ? 1e6 : label.endsWith("k") ? 1e3 : 1
+        if (Math.abs(parseFloat(label) * unit - tick) > 1e-6) {
+          wrong.push(`max ${max}: ${tick} reads "${label}"`)
+        }
+      }
+    }
+    expect(wrong).toEqual([])
   })
 })
 
@@ -86,6 +103,7 @@ describe("compactNumber", () => {
     expect(compactNumber(50_000)).toBe("50k")
     expect(compactNumber(2_000_000)).toBe("2M")
     expect(compactNumber(950)).toBe("950")
+    expect(compactNumber(0.5)).toBe("0.5")
   })
 })
 
@@ -145,11 +163,25 @@ describe("ChartYAxisGrid", () => {
     const labels = [...container.querySelectorAll("text")].map(
       (t) => t.textContent
     )
-    expect(labels).toEqual(["0", "12.5k", "25k", "37.5k", "50k"])
+    expect(labels).toEqual(["0", "10k", "20k", "30k", "40k", "50k"])
     const lines = container.querySelectorAll("line")
     expect(lines[0]).toHaveAttribute("y1", "180")
-    expect(lines[4]).toHaveAttribute("y1", "10")
+    expect(lines[5]).toHaveAttribute("y1", "10")
     expect(lines[0]).toHaveAttribute("x2", "628")
+  })
+
+  it.each([
+    [2, "0 0.5 1 1.5 2"],
+    [25, "0 5 10 15 20 25"],
+    [2_400, "0 500 1k 1.5k 2k 2.5k"],
+  ])("labels a %d axis with the real gridline values", (yMax, expected) => {
+    const { container } = render(
+      <svg>
+        <ChartYAxisGrid frame={chartFrame(200)} yMax={yMax} />
+      </svg>
+    )
+    const labels = [...container.querySelectorAll("text")]
+    expect(labels.map((t) => t.textContent).join(" ")).toBe(expected)
   })
 
   it("takes its own tick count and label format", () => {
