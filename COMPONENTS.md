@@ -397,7 +397,7 @@ closes it and returns focus to the trigger.
 
 **Not for** a compact popover picker (use [Combobox](./COMPONENTS.md#combobox)) or a short fixed list (use [Select](./COMPONENTS.md#select)).
 
-**Accessibility** The input is `role="combobox"` with an always-visible listbox. Arrows, Home, End, PageUp, PageDown, Enter, and Escape move and select.
+**Accessibility** The input is `role="combobox"` with an always-visible listbox. The selected option is `aria-selected` and marked with a check. Arrows, Home, End, PageUp, PageDown, Enter, and Escape move and select.
 
 ### Select <a id="select"></a>
 

@@ -5,6 +5,9 @@
 One less line of app setup, a component guide half the size, and a date
 time picker fix. Import paths, types, and props are unchanged.
 
+- Fixed: SearchPicker shows the same selected-row checkmark Combobox uses, so
+  the current value stays visible after select clears the search input. The
+  list still stays open; `aria-selected` was already set.
 - `theme.css` tells Tailwind to scan the kit's compiled files itself. Apps
   can delete their `@source "…/node_modules/atlas-react-kit/dist"` line;
   keeping it does no harm.
