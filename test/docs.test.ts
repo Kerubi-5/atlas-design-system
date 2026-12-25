@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 
 import { readRepoFile } from "./repo-files.js"
 
-// doc-checks (CI, and the commit hook via .check-links.json) checks links,
+// The shared doc checker (CI, and the commit hook via .check-links.json) checks links,
 // anchors, and repeated text. It has no rule for vague link text.
 describe("Markdown docs", () => {
   it("name where each link goes, not 'here' or 'read more'", () => {

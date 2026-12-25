@@ -41,14 +41,14 @@ the same hooks. Lefthook refuses to install when git has a global
 
 What each tool checks and where its rules live:
 
-| Check    | Tool                                            | Rules                |
-| -------- | ----------------------------------------------- | -------------------- |
-| Lint     | oxlint with type-aware rules (TypeScript 7)     | `.oxlintrc.json`     |
-| Unused   | knip: unused files, exports, and dependencies   | `knip.json`          |
-| Security | Semgrep, offline, on `src/`                     | `.semgrep.yml`       |
-| Secrets  | secretlint                                      | `.secretlintrc.json` |
-| Docs     | doc-checks in CI: links, anchors, repeated text | `.check-links.json`  |
-| Size     | size-limit: each module minified, then brotli   | `.size-limit.mjs`    |
+| Check    | Tool                                             | Rules                |
+| -------- | ------------------------------------------------ | -------------------- |
+| Lint     | oxlint with type-aware rules (TypeScript 7)      | `.oxlintrc.json`     |
+| Unused   | knip: unused files, exports, and dependencies    | `knip.json`          |
+| Security | Semgrep, offline, on `src/`                      | `.semgrep.yml`       |
+| Secrets  | secretlint                                       | `.secretlintrc.json` |
+| Docs     | repo-upkeep in CI: links, anchors, repeated text | `.check-links.json`  |
+| Size     | size-limit: each module minified, then brotli    | `.size-limit.mjs`    |
 
 Semgrep is a Python tool: install it once with `brew install semgrep` (or
 `pipx install semgrep`). The push fails, rather than skipping, when it is

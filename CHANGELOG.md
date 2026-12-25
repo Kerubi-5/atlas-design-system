@@ -33,7 +33,7 @@ time picker. Existing import paths, types, and props are unchanged.
 - For contributors: size budgets measure each module minified, which is
   what apps ship, and the build is plain `tsc` again. Git hooks install once
   per clone with `npm run hooks`, not on every `npm ci`, which failed where
-  git has a global `core.hooksPath`. The shared doc-checks replace the
+  git has a global `core.hooksPath`. The shared doc checker replaces the
   repository's own Markdown link checker.
 
 ## 1.5.0 - 2026-12-05
