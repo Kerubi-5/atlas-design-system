@@ -28,6 +28,15 @@ const quietButtonInteraction = [
   selectedState.expanded,
 ].join(" ")
 
+/**
+ * Opaque disabled look for filled variants. Shared `disabledState` still
+ * dims outline, ghost, and link with `opacity-50` (Calendar day buttons are
+ * ghost, so they keep that dim). On a primary fill, half opacity composites
+ * near-white label onto washed purple and fails contrast.
+ */
+const disabledFilledButton =
+  "disabled:bg-muted disabled:text-foreground disabled:opacity-100 dark:disabled:bg-muted dark:disabled:text-foreground"
+
 const buttonVariants = cva(
   [
     focusRing,
@@ -41,13 +50,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        default: `bg-primary text-primary-foreground hover:bg-primary/80 ${disabledFilledButton}`,
         outline: `border-input bg-transparent ${quietButtonInteraction}`,
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+        secondary: `bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground ${disabledFilledButton}`,
         ghost: quietButtonInteraction,
-        destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/15 dark:bg-destructive/20 dark:hover:bg-destructive/25",
+        destructive: `bg-destructive/10 text-destructive hover:bg-destructive/15 dark:bg-destructive/20 dark:hover:bg-destructive/25 ${disabledFilledButton}`,
         link: `${linkText} hover:underline`,
       },
       size: {

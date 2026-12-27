@@ -4,6 +4,7 @@ import { fn } from "storybook/test"
 
 import { Button } from "../../src/button.js"
 import {
+  ButtonDisabledVariantsStory,
   ButtonVariantsStory,
   OutlineOnSelectedStory,
   QuietButtonHoverStory,
@@ -59,6 +60,10 @@ type Story = StoryObj<typeof meta>
 
 export const Playground: Story = {}
 export const Disabled: Story = { args: { disabled: true } }
+export const DisabledVariants: Story = {
+  render: () => <ButtonDisabledVariantsStory />,
+  parameters: { controls: { disable: true } },
+}
 export const Pending: Story = { args: { pending: true } }
 export const Variants: Story = {
   render: () => <ButtonVariantsStory />,

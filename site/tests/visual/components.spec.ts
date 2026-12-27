@@ -49,6 +49,7 @@ const stories: Story[] = [
   { id: "foundations-tokens--theme" },
   { id: "foundations-theme-provider--toolbar" },
   { id: "actions-button--variants" },
+  { id: "actions-button--disabled-variants" },
   { id: "actions-toggle--variants" },
   { id: "actions-toggle-group--playground" },
   { id: "examples-fields--trigger-alignment" },

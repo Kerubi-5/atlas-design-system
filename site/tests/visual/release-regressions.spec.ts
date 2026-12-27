@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
 import {
   PHONE,
   THEMES,
@@ -289,42 +289,65 @@ for (const theme of THEMES) {
   test(`disabled buttons look disabled in every variant ${theme}`, async ({
     page,
   }) => {
-    for (const variant of ["default", "outline", "secondary", "ghost"]) {
-      const look = async (disabled: boolean) => {
-        await openStory(page, "", "actions-button--playground", theme, {
-          args: `variant:${variant};disabled:!${disabled}`,
-        })
-        const button = storyRoot(page).getByRole("button")
-        const style = () =>
-          button.evaluate((e) => {
-            const s = getComputedStyle(e)
-            return {
-              opacity: s.opacity,
-              filter: s.filter,
-              pointerEvents: s.pointerEvents,
-              background: s.backgroundColor,
-              color: s.color,
-              border: s.borderColor,
-            }
-          })
-        await page.mouse.move(0, 0)
-        const before = await style()
-        await button.hover({ force: true })
-        await page.waitForTimeout(200)
-        return { before, hovered: await style() }
-      }
-      const enabled = await look(false)
-      const disabled = await look(true)
-      expect(disabled.before.opacity, variant).toBe("0.5")
-      expect(disabled.before.pointerEvents, variant).toBe("none")
-      // Hovering changes nothing, so it never reads as clickable.
-      expect(disabled.hovered, variant).toEqual(disabled.before)
-      // Same paint as enabled at half opacity: never more prominent.
-      expect(enabled.before.opacity, variant).toBe("1")
-      expect(disabled.before.filter, variant).toBe("none")
-      expect(disabled.before.background, variant).toBe(
-        enabled.before.background
+    const filled = new Set(["default", "secondary", "destructive"])
+    const variants = ["default", "outline", "secondary", "ghost", "destructive"]
+    const styleOf = (button: Locator) =>
+      button.evaluate((e) => {
+        const s = getComputedStyle(e)
+        return {
+          opacity: s.opacity,
+          filter: s.filter,
+          pointerEvents: s.pointerEvents,
+          background: s.backgroundColor,
+          color: s.color,
+          border: s.borderColor,
+        }
+      })
+
+    await openStory(page, "", "actions-button--variants", theme)
+    const enabled: Record<string, Awaited<ReturnType<typeof styleOf>>> = {}
+    for (const variant of variants) {
+      enabled[variant] = await styleOf(
+        storyRoot(page).getByRole("button", { name: variant, exact: true })
       )
+    }
+
+    await openStory(page, "", "actions-button--disabled-variants", theme)
+    const tokens = await page.evaluate(() => {
+      const probe = document.createElement("button")
+      probe.disabled = true
+      probe.className = "disabled:bg-muted disabled:text-foreground"
+      document.body.append(probe)
+      const s = getComputedStyle(probe)
+      const out = { background: s.backgroundColor, color: s.color }
+      probe.remove()
+      return out
+    })
+
+    for (const variant of variants) {
+      const button = storyRoot(page).getByRole("button", {
+        name: variant,
+        exact: true,
+      })
+      await page.mouse.move(0, 0)
+      const before = await styleOf(button)
+      await button.hover({ force: true })
+      await page.waitForTimeout(200)
+      const hovered = await styleOf(button)
+      expect(before.pointerEvents, variant).toBe("none")
+      // Hovering changes nothing, so it never reads as clickable.
+      expect(hovered, variant).toEqual(before)
+      expect(enabled[variant]?.opacity, variant).toBe("1")
+      expect(before.filter, variant).toBe("none")
+      if (filled.has(variant)) {
+        // Opaque muted surface + foreground text, not a washed-out fill.
+        expect(before.opacity, variant).toBe("1")
+        expect(before.background, variant).toBe(tokens.background)
+        expect(before.color, variant).toBe(tokens.color)
+      } else {
+        expect(before.opacity, variant).toBe("0.5")
+        expect(before.background, variant).toBe(enabled[variant]?.background)
+      }
     }
   })
   test(`solid focus rings stay inside narrow scrolling controls ${theme}`, async ({
