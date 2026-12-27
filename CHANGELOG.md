@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0 - 2026-12-27
 
 One less line of app setup, a component guide half the size, chart labels
 that stay readable on phones, and fixes for chart axis labels and the date
