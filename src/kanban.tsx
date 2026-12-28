@@ -6,10 +6,11 @@ import {
   DragOverlay,
   useDragOperation,
   useDroppable,
+  type DragDropManager,
   type DragEndEvent,
   type DragOverEvent,
 } from "@dnd-kit/react"
-import { isSortable, useSortable } from "@dnd-kit/react/sortable"
+import { useSortable } from "@dnd-kit/react/sortable"
 import {
   CheckCircle2,
   MoreHorizontal,
@@ -25,6 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./dropdown-menu.js"
+import { dragInput, useKanbanPreview } from "./internal/kanban-drag.js"
 import {
   KANBAN_COMPLETE_ID,
   KANBAN_DELETE_ID,
@@ -78,7 +80,11 @@ export type KanbanBoardProps<T extends { id: string; position: number }> = {
   items: T[]
   /** The id of the column a card belongs in. */
   getColumnId: (item: T) => string
-  /** Every column change or reorder, from dragging or the actions menu. */
+  /**
+   * Every column change or reorder, from dragging or the actions menu. A
+   * dragged card lands above or below the card under the pointer, whichever
+   * half it is on, and at the end on the empty space below the cards.
+   */
   onMove: (item: T, toColumnId: string, target: KanbanDropTarget) => void
   /** Offers Finish in each card's actions menu and a drop zone while dragging. */
   onComplete?: (itemId: string) => void
@@ -118,14 +124,25 @@ const columnSize = "flex-1 basis-40 min-w-40 min-h-[min(70vh,32rem)]"
 const columnChrome =
   "flex snap-start flex-col gap-3 p-3 bg-muted/40 ring-1 ring-foreground/5"
 const columnBody =
-  "-m-1 mr-0 flex min-h-32 flex-1 flex-col gap-2 overflow-y-auto p-1"
+  "-mx-3 -my-1 flex min-h-32 flex-1 flex-col gap-2 overflow-y-auto py-1 pr-4 pl-3"
 const columnHeader =
   "flex flex-wrap items-start justify-between gap-x-2 gap-y-0.5"
 const cardChrome = "flex border border-border bg-card text-card-foreground"
 
-/** Layout comes from `items`; stop dnd-kit moving cards between groups. */
-function keepLayout(event: DragOverEvent) {
-  event.preventDefault()
+/**
+ * Where the dragged card will land. It runs the full width of the column so
+ * it shows on both sides of the dragged copy, which covers the cards around
+ * it. The vertical margins cancel the line's height and flex gap, so showing
+ * it moves no card; the first one sits a pixel lower, clear of the clip edge.
+ */
+function DropIndicator() {
+  return (
+    <div
+      aria-hidden
+      data-slot="kanban-drop-indicator"
+      className="-my-1.25 -mr-4 -ml-3 border-t-2 border-ring first:translate-y-px"
+    />
+  )
 }
 
 function KanbanCardPlaceholder() {
@@ -219,25 +236,28 @@ function KanbanBoard<T extends { id: string; position: number }>({
     [groups, itemById, onComplete, onDelete, onMove]
   )
 
+  const { preview, trackPointer, updatePreview, endPreview } =
+    useKanbanPreview(groups)
+
+  const handleDragOver = React.useCallback(
+    (event: DragOverEvent) => {
+      // Layout comes from `items`; stop dnd-kit moving cards between groups.
+      event.preventDefault()
+      updatePreview()
+    },
+    [updatePreview]
+  )
+
   const handleDragEnd = React.useCallback(
-    (event: DragEndEvent) => {
+    (event: DragEndEvent, manager: DragDropManager) => {
+      endPreview()
       if (event.canceled) return
       const { source, target } = event.operation
-      if (!source || !isSortable(source)) return
-      perform({
-        itemId: String(source.id),
-        targetId: target ? String(target.id) : null,
-        targetGroup:
-          target && isSortable(target) && target.group != null
-            ? String(target.group)
-            : null,
-        initialGroup:
-          source.initialGroup != null ? String(source.initialGroup) : null,
-        currentGroup: source.group != null ? String(source.group) : null,
-        index: typeof source.index === "number" ? source.index : undefined,
-      })
+      const { clientY } = event.nativeEvent as PointerEvent
+      const input = dragInput(manager, source, target?.id, clientY)
+      if (input) perform(input)
     },
-    [perform]
+    [endPreview, perform]
   )
 
   const focusCard = React.useCallback((id: string) => {
@@ -299,7 +319,8 @@ function KanbanBoard<T extends { id: string; position: number }>({
       <KanbanActionsContext.Provider value={actions}>
         <DragDropProvider
           plugins={configureKanbanPlugins}
-          onDragOver={keepLayout}
+          onDragMove={trackPointer}
+          onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
         >
           <div
@@ -323,6 +344,7 @@ function KanbanBoard<T extends { id: string; position: number }>({
           >
             {columns.map((column) => {
               const ids = groups[column.id] ?? []
+              const slot = preview?.toColumnId === column.id ? preview : null
               return (
                 <KanbanColumnView
                   key={column.id}
@@ -336,17 +358,21 @@ function KanbanBoard<T extends { id: string; position: number }>({
                     const item = itemById.get(id)
                     if (!item) return null
                     return (
-                      <KanbanCardView
-                        key={id}
-                        item={item}
-                        index={index}
-                        column={column.id}
-                        onCardClick={onCardClick}
-                        className={cardClassName}
-                        renderCard={renderCard}
-                      />
+                      <React.Fragment key={id}>
+                        {slot?.afterId === id ? <DropIndicator /> : null}
+                        <KanbanCardView
+                          item={item}
+                          index={index}
+                          column={column.id}
+                          onCardClick={onCardClick}
+                          className={cardClassName}
+                          renderCard={renderCard}
+                        />
+                      </React.Fragment>
                     )
                   })}
+                  {/* An empty column shows its own text and ring instead. */}
+                  {slot?.beforeId && !slot.afterId ? <DropIndicator /> : null}
                 </KanbanColumnView>
               )
             })}
@@ -423,10 +449,11 @@ function KanbanColumnView({
           ) : null}
         </span>
       </div>
-      {/* `p-1` gives the focused stop's 4px ring (2px ring + 2px gap) room
-          inside the scroll area, which clips at its padding edge. `-m-1`
-          pulls the top, bottom and left back out so the cards stay where
-          they were; the right keeps its 4px gutter. */}
+      {/* The scroll area clips at its padding edge, so it reaches the column's
+          sides for the drop line and keeps 4px above and below the cards for
+          the focused stop's ring (2px ring + 2px gap). The negative margins
+          put the cards back where the column's padding has them; the right
+          keeps a 4px gutter. */}
       <div className={columnBody}>
         {loading ? (
           <>
@@ -546,8 +573,6 @@ function KanbanCardActions({
     actions.perform({
       itemId,
       initialGroup: column,
-      currentGroup: column,
-      targetGroup: null,
       targetId,
       index: targetIndex,
     })

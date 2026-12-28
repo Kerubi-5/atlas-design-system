@@ -235,3 +235,33 @@ export function fakeTextField(
     handleBlur: vi.fn<() => void>(),
   }
 }
+
+/**
+ * jsdom has no layout. Stack each Kanban column's cards 40px tall with a 10px
+ * gap, the first at `top`: at 100, their midpoints are 120, 170, and 220.
+ */
+export function layOutKanban(top = 100) {
+  for (const column of document.querySelectorAll(
+    '[data-slot="kanban-column"]'
+  )) {
+    column
+      .querySelectorAll('[data-slot="kanban-card"]')
+      .forEach((card, index) => {
+        card.getBoundingClientRect = () =>
+          new DOMRect(0, top + index * 50, 200, 40)
+      })
+  }
+}
+
+/** Each Kanban column's `card <id>` ids, with "|" where the drop line is. */
+export function kanbanBoard() {
+  return [...document.querySelectorAll('[data-slot="kanban-column"]')].map(
+    (column) =>
+      Array.from(
+        column.querySelectorAll(
+          '[data-slot="kanban-card"], [data-slot="kanban-drop-indicator"]'
+        ),
+        (node) => node.textContent.replace("card ", "") || "|"
+      ).join("")
+  )
+}
