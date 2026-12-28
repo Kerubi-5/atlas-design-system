@@ -85,13 +85,13 @@ One section per component: each import subpath with its main exports and options
 
 ### Button <a id="button"></a>
 
-- `button`: `Button`, `buttonVariants`, `quietButtonInteraction`; `variant`, `size`, `asChild`; `pending` disables the button, sets `aria-busy`, and shows a `Spinner` before the unchanged label
+- `button`: `Button`, `buttonVariants`, `quietButtonInteraction`; `variant`, `size`, `asChild`; `pending` disables the button, sets `aria-busy`, and shows a `Spinner` before the unchanged label; disabled `default`, `secondary`, and `destructive` stay fully opaque (`bg-muted` + `text-muted-foreground`) instead of `opacity-50`
 
 **Use for** actions. `default` for the main action in an area, `outline` or `ghost` for secondary actions, `destructive` for deleting, `link` for an inline action that reads like a link.
 
 **Not for** navigation to another page (use a link; `asChild` can style one as a button).
 
-**Accessibility** Label with a verb ("Save order"). While the action runs, set `pending` and keep the label. Name icon-only buttons as [Accessibility](./DESIGN_RULES.md#accessibility) says, and add a `Tooltip` for sighted users.
+**Accessibility** Label with a verb ("Save order"). While the action runs, set `pending` and keep the label. Disabled filled variants keep readable contrast on a muted surface; outline, ghost, and link still dim. Name icon-only buttons as [Accessibility](./DESIGN_RULES.md#accessibility) says, and add a `Tooltip` for sighted users.
 
 ### Calendar <a id="calendar"></a>
 

@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest"
 
 import { Button, quietButtonInteraction } from "../src/button.js"
 import {
+  ButtonDisabledVariantsStory,
   ButtonVariantsStory,
   OutlineOnSelectedStory,
   QuietButtonHoverStory,
 } from "../stories/button-hover.js"
 
-import { render, screen } from "./helpers.js"
+import { classes, render, screen } from "./helpers.js"
 
 describe("Button quiet hover", () => {
   it("uses brand purple chrome instead of a muted grey fill", () => {
@@ -67,28 +68,35 @@ describe("Button quiet hover", () => {
 })
 
 describe("Button disabled", () => {
-  it("dims every variant to half opacity with no pointer or hover", () => {
-    for (const variant of [
-      "default",
-      "outline",
-      "secondary",
-      "ghost",
-      "destructive",
-      "link",
-    ] as const) {
+  const filled = ["default", "secondary", "destructive"] as const
+  const quiet = ["outline", "ghost", "link"] as const
+
+  it("keeps filled variants opaque on a muted surface with readable text", () => {
+    render(<ButtonDisabledVariantsStory />)
+    for (const variant of filled) {
+      const tokens = classes(screen.getByRole("button", { name: variant }))
+      expect(tokens).toContain("disabled:pointer-events-none")
+      expect(tokens).toContain("disabled:bg-muted")
+      expect(tokens).toContain("disabled:text-muted-foreground")
+      expect(tokens).toContain("disabled:opacity-100")
+      expect(tokens).toContain("dark:disabled:bg-muted")
+      expect(tokens).toContain("dark:disabled:text-muted-foreground")
+      expect(tokens).not.toContain("disabled:opacity-50")
+    }
+  })
+
+  it("still dims outline, ghost, and link with the shared disabled state", () => {
+    for (const variant of quiet) {
       const { unmount } = render(
         <Button variant={variant} disabled>
           {variant}
         </Button>
       )
-      const tokens = screen
-        .getByRole("button", { name: variant })
-        .className.split(/\s+/)
+      const tokens = classes(screen.getByRole("button", { name: variant }))
       expect(tokens).toContain("disabled:opacity-50")
       expect(tokens).toContain("disabled:pointer-events-none")
-      // 1.2.3 kept disabled buttons fully opaque and only desaturated them.
+      expect(tokens).not.toContain("disabled:bg-muted")
       expect(tokens).not.toContain("disabled:opacity-100")
-      expect(tokens).not.toContain("disabled:saturate-0")
       unmount()
     }
   })

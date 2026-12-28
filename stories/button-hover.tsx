@@ -25,6 +25,19 @@ export function ButtonVariantsStory() {
   )
 }
 
+/** Every variant disabled, so docs show the opaque filled look vs dimmed quiet. */
+export function ButtonDisabledVariantsStory() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {variants.map((variant) => (
+        <Button key={variant} type="button" variant={variant} disabled>
+          {variant}
+        </Button>
+      ))}
+    </div>
+  )
+}
+
 /**
  * Outline and ghost on the selected wash — the KairOS "Clear selection"
  * case. Hover/focus must not paint a muted grey fill on this background.

@@ -77,7 +77,11 @@ keyboard and screen-reader testing.
 
 - Text meets 4.5:1 against its background. The token pairs are tuned for it,
   including `text-muted-foreground` on `bg-muted` and status text on its soft
-  tint; raw colors and opacity tricks are where contrast breaks.
+  tint; raw colors and opacity tricks are where contrast breaks. Disabled
+  filled `Button` variants (`default`, `secondary`, `destructive`) use
+  `bg-muted` and `text-muted-foreground` at full opacity rather than fading
+  the control. Outline, ghost, and link still use the shared half-opacity
+  disabled state.
 - Every control has an accessible name: a `Label` with `htmlFor`, or
   `aria-label` on icon-only buttons and an unlabelled `Combobox`.
 - Visible text is part of the accessible name, so speech users can say what
