@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.0 - 2026-12-28
 
 - `FormSelectField`, `FormDatePickerField`, `FormDateTimePickerField`, and
   `FormMarkdownField` take `description`, the hint the other `form/*` fields
