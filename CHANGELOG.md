@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.1 - 2026-12-28
 
 - Disabled `Button` `default`, `secondary`, and `destructive` variants stay
   fully opaque: `bg-muted` and `text-muted-foreground`, instead of
