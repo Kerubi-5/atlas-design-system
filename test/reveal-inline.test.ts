@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { revealInline } from "../src/internal/use-horizontal-overflow.js"
 
@@ -9,8 +9,9 @@ function setup(left: number, right: number, focusVisible = true) {
   scroller.append(element)
   document.body.append(scroller)
   element.focus()
-  element.matches = (selector: string) =>
-    selector === ":focus-visible" ? focusVisible : false
+  vi.spyOn(element, "matches").mockImplementation(
+    (selector) => selector === ":focus-visible" && focusVisible
+  )
   scroller.getBoundingClientRect = () => ({ left: 0, right: 200 }) as DOMRect
   element.getBoundingClientRect = () =>
     ({ left, right, width: right - left }) as DOMRect

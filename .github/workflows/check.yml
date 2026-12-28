@@ -27,7 +27,8 @@ jobs:
       - run: npm ci
       # The site's packages give oxlint and knip the site's types and imports.
       - run: npm ci --prefix site
-      - run: pipx install semgrep
+      # Pinned, so a new Semgrep release cannot fail or loosen a publish.
+      - run: pipx install semgrep==1.190.0
       # The same gate the pre-push hook runs (lefthook.yml).
       - run: npm run gate
       - run: npm pack --dry-run

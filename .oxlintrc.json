@@ -47,7 +47,7 @@
       }
     },
     {
-      "files": ["test/**", "stories/**", "site/**", "scripts/**"],
+      "files": ["test/**", "stories/**", "site/**"],
       "rules": {
         "typescript/no-floating-promises": "off",
         "typescript/no-implied-eval": "off",
