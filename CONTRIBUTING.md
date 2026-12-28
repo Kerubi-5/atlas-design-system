@@ -55,6 +55,10 @@ Semgrep is a Python tool: install it once with `brew install semgrep` (or
 `pipx install semgrep`). The push fails, rather than skipping, when it is
 missing.
 
+CI runs repo-upkeep and Semgrep at the versions pinned in
+[check.yml](./.github/workflows/check.yml), so neither can change what blocks
+a release on its own. To take a newer one, change the pin in a pull request.
+
 When a check fails, fix the code: delete what knip reports unused, rework
 what Semgrep flags, and shrink a module that grew past its budget before
 you think about raising the budget. Raise a budget or turn off a rule only

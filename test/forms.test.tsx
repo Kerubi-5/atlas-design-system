@@ -1,12 +1,23 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
-import { FieldError, getFieldErrorMessage } from "../src/form/field-error.js"
+import { FormDatePickerField } from "../src/form/date-picker-field.js"
+import { FormDateTimePickerField } from "../src/form/date-time-picker-field.js"
+import {
+  FieldError,
+  type FieldMetaState,
+  FormFieldError,
+  getFieldErrorMessage,
+} from "../src/form/field-error.js"
 import { FormMarkdownField } from "../src/form/markdown-field.js"
+import { FormSelectField } from "../src/form/select-field.js"
 import { FormTextField } from "../src/form/text-field.js"
+import { SelectItem } from "../src/select.js"
 import { cn, onInputChange } from "../src/utils.js"
 
-import { createUser, fakeTextField, render, screen } from "./helpers.js"
+import { createUser, fakeTextField, render, screen, slot } from "./helpers.js"
+
+type HintProps = { label: string; description: string; meta?: FieldMetaState }
 
 describe("portable forms", () => {
   it("preserves error messages and suppresses absent errors", () => {
@@ -14,9 +25,13 @@ describe("portable forms", () => {
     expect(getFieldErrorMessage({ message: "Invalid" })).toBe("Invalid")
     expect(getFieldErrorMessage(undefined)).toBeUndefined()
     expect(
-      renderToStaticMarkup(<FieldError message={{ message: "Required" }} />)
+      renderToStaticMarkup(<FormFieldError message={{ message: "Required" }} />)
     ).toContain('role="alert"')
-    expect(renderToStaticMarkup(<FieldError />)).toBe("")
+    expect(renderToStaticMarkup(<FormFieldError />)).toBe("")
+  })
+
+  it("keeps the deprecated FieldError name working until 2.0", () => {
+    expect(FieldError).toBe(FormFieldError)
   })
 
   it("keeps field labels, values, invalid state, and multiline behavior", () => {
@@ -205,6 +220,87 @@ describe("form field descriptions", () => {
       "aria-describedby",
       `${input.id}-description ${input.id}-error`
     )
+  })
+
+  it.each([
+    [
+      "select",
+      "combobox",
+      (props: HintProps) => (
+        <FormSelectField {...props} value="usd" onValueChange={() => {}}>
+          <SelectItem value="usd">US Dollar</SelectItem>
+        </FormSelectField>
+      ),
+    ],
+    [
+      "date",
+      "button",
+      (props: HintProps) => (
+        <FormDatePickerField
+          {...props}
+          value="2026-10-09"
+          onValueChange={() => {}}
+        />
+      ),
+    ],
+    [
+      "date-time",
+      "button",
+      (props: HintProps) => (
+        <FormDateTimePickerField
+          {...props}
+          value={null}
+          onValueChange={() => {}}
+        />
+      ),
+    ],
+  ] as const)(
+    "describes a %s field with its hint, then its error",
+    (_name, role, field) => {
+      const hint = { label: "Billing", description: "Used on invoices" }
+      const { rerender } = render(field(hint))
+      const control = screen.getByRole(role, { name: /^Billing/ })
+      expect(control).toHaveAccessibleDescription("Used on invoices")
+
+      rerender(field({ ...hint, meta: { errors: ["Pick one"] } }))
+      expect(control).toHaveAccessibleDescription("Used on invoices Pick one")
+      const parts = [...slot("form-field").children].map((el) =>
+        el.getAttribute("data-slot")
+      )
+      expect(parts.indexOf("form-field-description")).toBeGreaterThan(0)
+      expect(parts.at(-1)).toBe("form-field-error")
+    }
+  )
+
+  it("reads a required date field's hint before Required", () => {
+    render(
+      <FormDatePickerField
+        label="Due"
+        description="Working days only"
+        required
+        value={undefined}
+        onValueChange={() => {}}
+      />
+    )
+    expect(
+      screen.getByRole("button", { name: /^Due/ })
+    ).toHaveAccessibleDescription("Working days only Required")
+  })
+
+  it("describes the markdown textarea with its hint, and keeps the hint in preview", async () => {
+    const user = createUser()
+    render(
+      <FormMarkdownField
+        field={fakeTextField("notes", "", ["Add notes"])}
+        label="Notes"
+        description="Shared with the client"
+      />
+    )
+    expect(screen.getByLabelText("Notes")).toHaveAccessibleDescription(
+      "Shared with the client Add notes"
+    )
+    await user.click(screen.getByRole("radio", { name: "Preview" }))
+    expect(screen.getByText("Shared with the client")).toBeInTheDocument()
   })
 
   it("describes the markdown textarea with its error", () => {

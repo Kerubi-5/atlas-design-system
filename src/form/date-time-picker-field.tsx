@@ -15,7 +15,7 @@ type Props = PickerFieldBaseProps & {
   timeStep?: number
 }
 
-/** Date-time picker with built-in field error text and invalid styling. */
+/** Date-time picker with an optional hint, field error text, and invalid styling. */
 export function FormDateTimePickerField(props: Props) {
   return <FormPickerField field={props} picker={DateTimePickerButton} />
 }

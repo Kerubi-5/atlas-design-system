@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 
+import { focusRing } from "../src/internal/styles.js"
 import { Markdown, MarkdownContent, safeMarkdownUrl } from "../src/markdown.js"
 
-import { render, screen } from "./helpers.js"
+import { render, screen, waitFor, withOverflow } from "./helpers.js"
 
 describe("safeMarkdownUrl", () => {
   it("keeps http, https, mailto, hash, and root paths", () => {
@@ -85,5 +86,27 @@ describe("Markdown", () => {
     )
     expect(container.querySelector("img")).toBeNull()
     expect(screen.getByText("Chart")).toBeInTheDocument()
+  })
+
+  // Keyboard users scroll a focused box with the arrow keys (WCAG 2.1.1).
+  describe.each([
+    ["code block", "```\nconst total = 1\n```", "pre"],
+    ["table", "| Item |\n| --- |\n| Tea |", "div:has(> table)"],
+  ])("a %s", (_name, content, selector) => {
+    it("stays out of the tab order while it fits", () => {
+      const { container } = render(<Markdown content={content} />)
+      expect(container.querySelector(selector)).not.toHaveAttribute("tabindex")
+    })
+
+    it("joins the tab order, with the focus ring, while it overflows", async () => {
+      await withOverflow(async () => {
+        const { container } = render(<Markdown content={content} />)
+        const scroller = container.querySelector(selector)!
+        await waitFor(() => {
+          expect(scroller).toHaveAttribute("tabindex", "0")
+        })
+        expect(scroller).toHaveClass(...focusRing.split(" "))
+      })
+    })
   })
 })

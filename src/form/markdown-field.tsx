@@ -29,6 +29,7 @@ const Markdown = lazy(() =>
 export function FormMarkdownField({
   field,
   label,
+  description,
   placeholder = "Markdown supported",
   rows = 5,
   showError,
@@ -61,6 +62,7 @@ export function FormMarkdownField({
     <FormFieldShell
       id={id}
       label={label}
+      description={description}
       errorText={errorText}
       labelFor={mode === "write"}
       required={required}
@@ -97,7 +99,7 @@ export function FormMarkdownField({
           rows={rows}
           required={required}
           className={className}
-          {...fieldAria(id, errorText)}
+          {...fieldAria(id, errorText, { description })}
         />
       ) : (
         <div

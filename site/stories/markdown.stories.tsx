@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Markdown } from "../../src/markdown.js"
 import {
   FormMarkdownFieldStory,
+  MarkdownOverflowStory,
   MarkdownStory,
 } from "../../stories/markdown.js"
 
@@ -23,6 +24,10 @@ type Story = StoryObj<typeof meta>
 export const Playground: Story = {}
 export const Gfm: Story = {
   render: () => <MarkdownStory />,
+  parameters: { controls: { disable: true } },
+}
+export const Overflow: Story = {
+  render: () => <MarkdownOverflowStory />,
   parameters: { controls: { disable: true } },
 }
 export const FormField: Story = {

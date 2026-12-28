@@ -15,8 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Shared Markdown checks (links, anchors, repeated text).
-      - uses: Kerubi-5/repo-upkeep@main
+      # Shared Markdown checks (links, anchors, repeated text). Pinned like
+      # Semgrep below: it also runs before a publish.
+      - uses: Kerubi-5/repo-upkeep@2ef8233f184599abc58c0b8cf9bcb183bfc620cf # main, 2026-12-28
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
