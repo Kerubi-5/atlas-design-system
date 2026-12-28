@@ -37,10 +37,29 @@ test("SearchPicker keeps keyboard navigation after a pointer selection", async (
   await expect(input).not.toHaveAttribute("aria-activedescendant", before!)
   const activeId = await input.getAttribute("aria-activedescendant")
   await page.keyboard.press("Enter")
-  await expect(page.locator(`[role=option][id="${activeId}"]`)).toHaveAttribute(
-    "aria-selected",
-    "true"
-  )
+  const selected = page.locator(`[role=option][id="${activeId}"]`)
+  await expect(selected).toHaveAttribute("aria-selected", "true")
+  await expect(selected.locator(".lucide-check")).toBeVisible()
+})
+
+test("SearchPicker playground shows a checkmark on the selected option", async ({
+  page,
+}) => {
+  await openStory(page, "", "forms-search-picker--playground")
+  const south = page.getByRole("option", { name: "South ward" })
+  await expect(south).toHaveAttribute("aria-selected", "true")
+  await expect(south.locator(".lucide-check")).toBeVisible()
+
+  const input = page.getByRole("combobox", { name: "Place" })
+  await input.fill("West")
+  await page.getByRole("option", { name: "West ward" }).click()
+  await expect(input).toHaveValue("")
+  await expect(page.getByRole("listbox", { name: "Place" })).toBeVisible()
+
+  const west = page.getByRole("option", { name: "West ward" })
+  await expect(west).toHaveAttribute("aria-selected", "true")
+  await expect(west.locator(".lucide-check")).toBeVisible()
+  await expect(south.locator(".lucide-check")).toHaveCount(0)
 })
 
 for (const picker of [

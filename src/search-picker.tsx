@@ -228,6 +228,7 @@ function SearchPicker<T>({
             index={index}
             active={index === highlight}
             selected={itemValue === value}
+            showCheck
             disabled={disabled}
             item={item}
             getLabel={getLabel}

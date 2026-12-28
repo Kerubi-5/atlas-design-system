@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: SearchPicker shows the same selected-row checkmark Combobox uses, so
+  the current value stays visible after select clears the search input. The
+  list still stays open; `aria-selected` was already set.
+
 ## 1.6.0 - 2026-12-27
 
 One less line of app setup, a component guide half the size, chart labels

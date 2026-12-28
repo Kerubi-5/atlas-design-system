@@ -59,6 +59,11 @@ function activeOptionLabel() {
   return id ? document.getElementById(id)?.textContent : undefined
 }
 
+/** Lucide check on a selected SearchPicker row (same marker Combobox uses). */
+function selectedCheck(option: HTMLElement) {
+  return option.querySelector(".lucide-check")
+}
+
 describe("SearchPicker", () => {
   it("keeps a selectable highlight when the catalog shrinks or reloads", () => {
     const props = {
@@ -95,10 +100,12 @@ describe("SearchPicker", () => {
 
     expect(getCombobox()).toHaveAttribute("aria-expanded", "true")
     expect(screen.getByRole("listbox", { name: "Place" })).toBeInTheDocument()
-    expect(screen.getByRole("option", { name: "North" })).toHaveAttribute(
-      "aria-selected",
-      "true"
-    )
+    const north = screen.getByRole("option", { name: "North" })
+    expect(north).toHaveAttribute("aria-selected", "true")
+    expect(selectedCheck(north)).toBeInTheDocument()
+    expect(
+      selectedCheck(screen.getByRole("option", { name: "South" }))
+    ).not.toBeInTheDocument()
   })
 
   it("filters with casefold and accent-fold includes", async () => {
@@ -161,10 +168,13 @@ describe("SearchPicker", () => {
     await user.keyboard("{Enter}")
     expect(onSelect).toHaveBeenCalledWith({ id: "3", name: "South" })
     expect(getCombobox()).toHaveValue("")
-    expect(screen.getByRole("option", { name: "South" })).toHaveAttribute(
-      "aria-selected",
-      "true"
-    )
+    expect(screen.getByRole("listbox", { name: "Place" })).toBeInTheDocument()
+    const south = screen.getByRole("option", { name: "South" })
+    expect(south).toHaveAttribute("aria-selected", "true")
+    expect(selectedCheck(south)).toBeInTheDocument()
+    expect(
+      selectedCheck(screen.getByRole("option", { name: "North" }))
+    ).not.toBeInTheDocument()
 
     await user.type(getCombobox(), "east")
     await user.click(screen.getByRole("option", { name: "East" }))
