@@ -92,7 +92,7 @@ const retyped: Array<[string, RegExp, string]> = [
   ],
   [
     "link text",
-    /text-selected-foreground underline underline-offset-4/,
+    /text-selected-foreground underline underline-offset/,
     "linkText",
   ],
   ["listbox scroll frame", /max-h-60 overflow-y-auto/, "listboxScroll"],

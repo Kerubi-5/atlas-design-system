@@ -34,12 +34,9 @@ export type DateTimePickerButtonProps = PickerTriggerProps & {
  * Normalize a minute step so option lists stay even (1, 5, 15, 30, 60).
  * Invalid values fall back to 15 so a bad prop cannot empty the minute list.
  */
-export function resolveTimeStep(step: number | undefined): number {
-  if (step == null) return DEFAULT_TIME_STEP
-  if (!Number.isInteger(step) || step <= 0 || step > 60 || 60 % step !== 0) {
-    return DEFAULT_TIME_STEP
-  }
-  return step
+export function resolveTimeStep(step: number = DEFAULT_TIME_STEP): number {
+  const divides = Number.isInteger(step) && step > 0 && 60 % step === 0
+  return divides ? step : DEFAULT_TIME_STEP
 }
 
 /** Two-digit clock fragment (`00`–`23` / `00`–`59`). */
@@ -73,7 +70,39 @@ function minuteOptions(step: number, current?: number): number[] {
   return minutes
 }
 
-const HOUR_OPTIONS = Array.from({ length: 24 }, (_, hour) => padTimePart(hour))
+const HOUR_OPTIONS = Array.from({ length: 24 }, (_, hour) => hour)
+
+/** One part of the clock. Without a `value` there is no day to set it on. */
+function TimeSelect({
+  label,
+  value,
+  options,
+  onValueChange,
+}: {
+  label: string
+  value: number | undefined
+  options: number[]
+  onValueChange: (value: number) => void
+}) {
+  return (
+    <Select
+      value={value == null ? "" : padTimePart(value)}
+      onValueChange={(next) => onValueChange(Number(next))}
+      disabled={value == null}
+    >
+      <SelectTrigger aria-label={label} className="min-w-0 flex-1">
+        <SelectValue placeholder="––" />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option} value={padTimePart(option)}>
+            {padTimePart(option)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
 
 /**
  * Calendar plus hour/minute popover trigger styled as a form control (same
@@ -97,6 +126,10 @@ export function DateTimePickerButton({
   const date = value ?? null
   const step = resolveTimeStep(timeStep)
   const empty = date == null
+
+  const setTime = (hours = 0, minutes = 0) => {
+    if (date) emit?.(combineDateAndTime(date, hours, minutes))
+  }
 
   return (
     <PickerShell
@@ -136,54 +169,21 @@ export function DateTimePickerButton({
       >
         <p className={labelText}>Time</p>
         <div className="flex min-w-0 items-center gap-2">
-          <Select
-            value={date ? padTimePart(date.getHours()) : ""}
-            onValueChange={(nextHour) => {
-              if (!date) return
-              emit?.(
-                combineDateAndTime(date, Number(nextHour), date.getMinutes())
-              )
-            }}
-            disabled={empty}
-          >
-            <SelectTrigger aria-label="Hour" className="min-w-0 flex-1">
-              <SelectValue placeholder="––" />
-            </SelectTrigger>
-            <SelectContent>
-              {HOUR_OPTIONS.map((hour) => (
-                <SelectItem key={hour} value={hour}>
-                  {hour}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TimeSelect
+            label="Hour"
+            value={date?.getHours()}
+            options={HOUR_OPTIONS}
+            onValueChange={(hour) => setTime(hour, date?.getMinutes())}
+          />
           <span className="text-muted-foreground" aria-hidden="true">
             :
           </span>
-          <Select
-            value={date ? padTimePart(date.getMinutes()) : ""}
-            onValueChange={(nextMinute) => {
-              if (!date) return
-              emit?.(
-                combineDateAndTime(date, date.getHours(), Number(nextMinute))
-              )
-            }}
-            disabled={empty}
-          >
-            <SelectTrigger aria-label="Minute" className="min-w-0 flex-1">
-              <SelectValue placeholder="––" />
-            </SelectTrigger>
-            <SelectContent>
-              {minuteOptions(step, date?.getMinutes()).map((minute) => {
-                const value = padTimePart(minute)
-                return (
-                  <SelectItem key={value} value={value}>
-                    {value}
-                  </SelectItem>
-                )
-              })}
-            </SelectContent>
-          </Select>
+          <TimeSelect
+            label="Minute"
+            value={date?.getMinutes()}
+            options={minuteOptions(step, date?.getMinutes())}
+            onValueChange={(minute) => setTime(date?.getHours(), minute)}
+          />
         </div>
       </div>
     </PickerShell>

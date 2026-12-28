@@ -335,7 +335,6 @@ export function ChartTooltip({
   yPct,
   className,
   style,
-  children,
   ...props
 }: {
   /** The point's x, in percent of the chart box's width. */
@@ -360,9 +359,7 @@ export function ChartTooltip({
         ...style,
       }}
       {...props}
-    >
-      {children}
-    </div>
+    />
   )
 }
 

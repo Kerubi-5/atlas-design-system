@@ -5,13 +5,16 @@ import { pathToFileURL } from "node:url"
 import { promisify } from "node:util"
 import { describe, expect, it } from "vitest"
 
-import { moduleName, publicModules, srcModules } from "./repo-files.js"
+import {
+  moduleName,
+  publicModules,
+  readRepoFile,
+  srcModules,
+} from "./repo-files.js"
 
 const root = resolve(import.meta.dirname, "..")
 const runNode = promisify(execFile)
-const manifest = JSON.parse(
-  await readFile(resolve(root, "package.json"), "utf8")
-)
+const manifest = JSON.parse(readRepoFile("package.json"))
 
 /** Public entry name (`button`, `form/text-field`) → its source file. */
 const sources = publicModules()
@@ -53,7 +56,9 @@ const qcheckEntries = [
   "utils",
 ]
 
-const optionalPeers = Object.entries(manifest.peerDependenciesMeta)
+const optionalPeers = Object.entries<{ optional?: boolean }>(
+  manifest.peerDependenciesMeta
+)
   .filter(([, metadata]) => metadata.optional)
   .map(([name]) => name)
 
@@ -64,13 +69,12 @@ const optionalPeerPattern = new RegExp(
 /**
  * Walk compiled JS from a public entry and collect relative modules plus
  * bare specifiers. Used so a leak through `utils` or `internal/` still
- * fails the core-entry optional-peer check.
- *
- * @param {string} entry Public subpath without `./` (`button`, `form/text-field`).
+ * fails the core-entry optional-peer check. `entry` is a public subpath
+ * without `./` (`button`, `form/text-field`).
  */
-async function collectedImports(entry) {
-  const visited = new Set()
-  const bare = new Set()
+async function collectedImports(entry: string) {
+  const visited = new Set<string>()
+  const bare = new Set<string>()
   const queue = [entry]
   while (queue.length > 0) {
     const name = queue.pop()
@@ -78,7 +82,7 @@ async function collectedImports(entry) {
     visited.add(name)
     const source = await readFile(resolve(root, `dist/${name}.js`), "utf8")
     for (const match of source.matchAll(/from ["']([^"']+)["']/g)) {
-      const specifier = match[1]
+      const specifier = match[1]!
       if (specifier.startsWith(".")) {
         const next = resolve(root, "dist", name, "..", specifier)
           .replace(/\\/g, "/")
@@ -95,7 +99,7 @@ async function collectedImports(entry) {
 
 describe("published modules", () => {
   it("keeps card padding in the theme component layer so px-0 overrides it", async () => {
-    const theme = await readFile(resolve(root, "theme.css"), "utf8")
+    const theme = readRepoFile("theme.css")
     expect(theme).toContain("@layer components")
     expect(theme).toContain('[data-slot="card-content"]')
     expect(theme).toContain("padding-inline: var(--card-p)")
@@ -166,7 +170,7 @@ describe("published modules", () => {
     expect(components).toContain("button")
     expect(components).not.toContain("picker-shell")
     // knip treats the same top-level internal modules as non-entries.
-    const knip = JSON.parse(await readFile(resolve(root, "knip.json"), "utf8"))
+    const knip = JSON.parse(readRepoFile("knip.json"))
     const knipInternal = (knip.workspaces["."].entry as string[])
       .filter((pattern) => pattern.startsWith("!src/"))
       .map((pattern) => pattern.slice("!src/".length).replace(/\.tsx?$/, ""))
@@ -179,7 +183,7 @@ describe("published modules", () => {
   it("documents each feature entry's install with the kit's peer ranges", async () => {
     // COMPONENTS.md's optional-peer table is what people copy; its ranges
     // must be package.json's, and its rows must cover every feature entry.
-    const docs = await readFile(resolve(root, "COMPONENTS.md"), "utf8")
+    const docs = readRepoFile("COMPONENTS.md")
     const rows = [...docs.matchAll(/^\| (.+?) +\| `npm i (.+?)` +\|$/gm)]
     expect(rows.length).toBeGreaterThan(0)
     const documented = new Set<string>()

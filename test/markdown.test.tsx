@@ -47,6 +47,8 @@ describe("Markdown", () => {
     const link = screen.getByRole("link", { name: "link" })
     expect(link).toHaveAttribute("href", "https://example.com")
     expect(link).toHaveAttribute("rel", "noreferrer noopener")
+    // The kit's link: same underline and focus ring as elsewhere.
+    expect(link).toHaveAttribute("data-slot", "text-link")
     expect(MarkdownContent).toBe(Markdown)
   })
 

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { describe, expect, it } from "vitest"
 
+import { focusRing } from "../src/internal/styles.js"
 import {
   SortableTableHead,
   type SortDirection,
@@ -76,5 +77,15 @@ describe("SortableTableHead", () => {
 
     await user.keyboard(" ")
     expect(column).toHaveAttribute("aria-sort", "descending")
+  })
+
+  it("draws the kit's focus ring and keeps the header's letter case", () => {
+    render(<SortableNameColumn />)
+    expect(screen.getByRole("button", { name: "Name" })).toHaveClass(
+      ...focusRing.split(" "),
+      // Browsers set `text-transform: none` on buttons; other headers are
+      // uppercase.
+      "[text-transform:inherit]"
+    )
   })
 })

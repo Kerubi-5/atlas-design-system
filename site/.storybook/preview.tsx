@@ -14,15 +14,6 @@ import {
 import { withThemeByClassName } from "@storybook/addon-themes"
 import { MINIMAL_VIEWPORTS } from "storybook/viewport"
 
-const atlasViewports = {
-  ...MINIMAL_VIEWPORTS,
-  phone390: {
-    name: "390",
-    styles: { width: "390px", height: "844px" },
-    type: "mobile" as const,
-  },
-}
-
 import { ThemeProvider } from "../../src/theme-provider.js"
 import { Toaster } from "../../src/toast.js"
 import {
@@ -33,6 +24,15 @@ import {
 import { rewriteDocLinks } from "../src/lib/docs.js"
 import { beta, sectionNames, usage } from "../src/lib/usage.js"
 import "../src/styles.css"
+
+const atlasViewports = {
+  ...MINIMAL_VIEWPORTS,
+  phone390: {
+    name: "390",
+    styles: { width: "390px", height: "844px" },
+    type: "mobile" as const,
+  },
+}
 
 type IndexEntry = { id: string; title: string; type: string }
 

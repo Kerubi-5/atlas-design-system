@@ -2,7 +2,7 @@ import path from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { srcModules } from "./repo-files.js"
+import { moduleName, srcModules } from "./repo-files.js"
 
 /**
  * The kit's layers, bottom to top:
@@ -21,10 +21,7 @@ function layerOf(module: string) {
 
 const graph = new Map<string, string[]>()
 for (const [file, source] of srcModules()) {
-  const module = file
-    .replace(/\.tsx?$/, "")
-    .split(path.sep)
-    .join("/")
+  const module = moduleName(file)
   // Static `from "./x.js"` and dynamic `import("./x.js")` alike.
   const imports = [
     ...source.matchAll(/(?:from |import\()"(\.{1,2}\/[^"]+)\.js"/g),

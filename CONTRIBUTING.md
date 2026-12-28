@@ -43,6 +43,7 @@ What each tool checks and where its rules live:
 
 | Check    | Tool                                             | Rules                |
 | -------- | ------------------------------------------------ | -------------------- |
+| Types    | tsc on `test/`; the build checks `src/`          | `test/tsconfig.json` |
 | Lint     | oxlint with type-aware rules (TypeScript 7)      | `.oxlintrc.json`     |
 | Unused   | knip: unused files, exports, and dependencies    | `knip.json`          |
 | Security | Semgrep, offline, on `src/`                      | `.semgrep.yml`       |

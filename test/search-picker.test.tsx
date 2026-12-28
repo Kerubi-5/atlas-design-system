@@ -124,8 +124,8 @@ describe("SearchPicker", () => {
     expect(
       screen.getByRole("option", { name: "Nino Nuevo" })
     ).toBeInTheDocument()
-    expect(defaultSearchFilter(places[0], " NINO ", getPlaceName)).toBe(true)
-    expect(defaultSearchFilter(places[0], " ", getPlaceName)).toBe(true)
+    expect(defaultSearchFilter(places[0]!, " NINO ", getPlaceName)).toBe(true)
+    expect(defaultSearchFilter(places[0]!, " ", getPlaceName)).toBe(true)
 
     rerender(
       <PickerHarness

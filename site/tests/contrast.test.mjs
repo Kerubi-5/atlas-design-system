@@ -11,9 +11,11 @@ import test from "node:test"
 
 import { chromium } from "playwright"
 
+import { MANAGER_MUTED, MANAGER_MUTED_ON } from "../src/lib/manager-theme.ts"
 import { THEMES, assertNoProblems } from "./browser.mjs"
 import { contrastRatio, hexRgb } from "./contrast.mjs"
 import { repoRoot } from "./serve.mjs"
+
 const TEXT = 4.5
 const UI = 3
 
@@ -99,16 +101,13 @@ const pairs = [
 ]
 
 test("Storybook shortcut hint colors meet 4.5:1 in light and dark", () => {
-  // Paired with site/src/lib/manager-theme.ts; build.test.mjs checks the hex.
-  const pairs = [
-    ["light", "#5c5c5c", "#ecf2f9"],
-    ["dark", "#c8c8c8", "#0a0a0a"],
-  ]
-  const failures = pairs
-    .map(([theme, foreground, background]) => ({
-      theme,
-      ratio: contrastRatio(hexRgb(foreground), hexRgb(background)),
-    }))
+  const failures = THEMES.map((theme) => ({
+    theme,
+    ratio: contrastRatio(
+      hexRgb(MANAGER_MUTED[theme]),
+      hexRgb(MANAGER_MUTED_ON[theme])
+    ),
+  }))
     .filter((result) => result.ratio < TEXT)
     .map(
       (result) =>

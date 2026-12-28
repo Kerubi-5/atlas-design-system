@@ -35,6 +35,18 @@ function readTokens(theme: SiteTheme, names: string[]) {
   return values
 }
 
+/** The kit tokens the docs theme is built from. */
+const tokenNames = [
+  "--background",
+  "--foreground",
+  "--muted",
+  "--muted-foreground",
+  "--border",
+  "--input",
+  "--primary",
+  "--selected-foreground",
+]
+
 const cache = new Map<SiteTheme, ThemeVars>()
 
 /** A Storybook docs theme built from the kit tokens for `theme`. */
@@ -42,19 +54,10 @@ export function docsTheme(theme: SiteTheme): ThemeVars {
   const cached = cache.get(theme)
   if (cached) return cached
   const fallback = themes[theme]
-  const t = readTokens(theme, [
-    "--background",
-    "--foreground",
-    "--muted",
-    "--muted-foreground",
-    "--border",
-    "--input",
-    "--primary",
-    "--selected-foreground",
-  ])
+  const t = readTokens(theme, tokenNames)
   // Unresolved tokens (stylesheet not applied yet) keep Storybook's color and
   // are not cached, so the next render reads them again.
-  const complete = Object.keys(t).length === 8
+  const complete = tokenNames.every((name) => t[name])
   const value = create({
     base: theme,
     colorPrimary: t["--primary"] ?? fallback.colorPrimary,

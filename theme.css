@@ -213,12 +213,6 @@
     @apply font-sans;
   }
   /*
-   * Reduced motion: overlays, accordions, spinners and skeletons stop moving.
-   * Durations go near zero rather than none so animationend still fires and
-   * Radix can unmount closing overlays. `!important` in this early layer
-   * beats the utility classes that set the animations.
-   */
-  /*
    * Forced colors (Windows High Contrast) drop box-shadow, which is how the
    * kit draws its focus ring, so keyboard focus would vanish. Draw it as a
    * system-colored outline there instead (WCAG 2.4.7).
@@ -229,6 +223,12 @@
       outline-offset: 2px !important;
     }
   }
+  /*
+   * Reduced motion: overlays, accordions, spinners and skeletons stop moving.
+   * Durations go near zero rather than none so animationend still fires and
+   * Radix can unmount closing overlays. `!important` in this early layer
+   * beats the utility classes that set the animations.
+   */
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,

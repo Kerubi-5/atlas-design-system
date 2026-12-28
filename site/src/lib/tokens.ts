@@ -1,3 +1,8 @@
+import {
+  controlText,
+  descriptionText,
+  labelText,
+} from "../../../src/internal/styles.js"
 import themeSource from "../../../theme.css?raw"
 
 export type CssVar = {
@@ -96,13 +101,13 @@ export const typeSamples = [
   {
     id: "button",
     label: "Button / toggle",
-    className: "text-xs font-semibold tracking-widest uppercase",
+    className: controlText,
     sample: "Save changes",
   },
   {
     id: "label",
     label: "Label",
-    className: "text-xs font-semibold tracking-wide uppercase",
+    className: labelText,
     sample: "Email address",
   },
   {
@@ -114,7 +119,7 @@ export const typeSamples = [
   {
     id: "muted",
     label: "Muted",
-    className: "text-sm leading-relaxed text-muted-foreground",
+    className: descriptionText,
     sample: "Helper copy and empty-state hints.",
   },
 ] as const

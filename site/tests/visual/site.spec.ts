@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test"
 
 import { GITHUB_URL, NPM_URL } from "../../src/lib/docs.js"
-import { MANAGER_MUTED, MANAGER_MUTED_ON } from "../../src/lib/manager-theme.js"
 import { openStory, THEMES } from "../browser.mjs"
-import { contrastRatio, hexRgb } from "../contrast.mjs"
+import { contrastRatio } from "../contrast.mjs"
 import { sidebarGroups } from "../sidebar-groups.mjs"
 
 // Loads the Storybook UI itself (the screenshots only load the preview
@@ -75,12 +74,6 @@ test("sidebar shortcut hints meet 4.5:1 in light and dark story themes", async (
     expect(
       contrastRatio(ratio.color!, ratio.background!),
       `shortcut contrast in ${theme}`
-    ).toBeGreaterThanOrEqual(4.5)
-    expect(
-      contrastRatio(hexRgb(MANAGER_MUTED.light), hexRgb(MANAGER_MUTED_ON.light))
-    ).toBeGreaterThanOrEqual(4.5)
-    expect(
-      contrastRatio(hexRgb(MANAGER_MUTED.dark), hexRgb(MANAGER_MUTED_ON.dark))
     ).toBeGreaterThanOrEqual(4.5)
   }
 })

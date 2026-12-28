@@ -259,7 +259,9 @@ describe("DatePickerButton", () => {
     // Only Date is faked; real timers keep userEvent and waitFor working.
     vi.useFakeTimers({ toFake: ["Date"] })
     vi.setSystemTime(day(15))
-    onTestFinished(() => vi.useRealTimers())
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
 
     const user = createUser()
     render(
