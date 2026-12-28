@@ -316,7 +316,7 @@ for (const theme of THEMES) {
     const tokens = await page.evaluate(() => {
       const probe = document.createElement("button")
       probe.disabled = true
-      probe.className = "disabled:bg-muted disabled:text-foreground"
+      probe.className = "disabled:bg-muted disabled:text-muted-foreground"
       document.body.append(probe)
       const s = getComputedStyle(probe)
       const out = { background: s.backgroundColor, color: s.color }
@@ -340,10 +340,12 @@ for (const theme of THEMES) {
       expect(enabled[variant]?.opacity, variant).toBe("1")
       expect(before.filter, variant).toBe("none")
       if (filled.has(variant)) {
-        // Opaque muted surface + foreground text, not a washed-out fill.
+        // Opaque muted surface + muted text, not a washed-out fill.
         expect(before.opacity, variant).toBe("1")
         expect(before.background, variant).toBe(tokens.background)
         expect(before.color, variant).toBe(tokens.color)
+        // An enabled secondary button is also grey; its text sets it apart.
+        expect(before.color, variant).not.toBe(enabled.secondary?.color)
       } else {
         expect(before.opacity, variant).toBe("0.5")
         expect(before.background, variant).toBe(enabled[variant]?.background)

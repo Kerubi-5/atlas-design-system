@@ -36,12 +36,6 @@ const pairs = [
     TEXT,
   ],
   [
-    "disabled filled button text",
-    "var(--foreground)",
-    on("var(--muted)"),
-    TEXT,
-  ],
-  [
     "secondary button text",
     "var(--secondary-foreground)",
     on("var(--secondary)"),

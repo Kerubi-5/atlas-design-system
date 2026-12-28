@@ -77,10 +77,10 @@ describe("Button disabled", () => {
       const tokens = classes(screen.getByRole("button", { name: variant }))
       expect(tokens).toContain("disabled:pointer-events-none")
       expect(tokens).toContain("disabled:bg-muted")
-      expect(tokens).toContain("disabled:text-foreground")
+      expect(tokens).toContain("disabled:text-muted-foreground")
       expect(tokens).toContain("disabled:opacity-100")
       expect(tokens).toContain("dark:disabled:bg-muted")
-      expect(tokens).toContain("dark:disabled:text-foreground")
+      expect(tokens).toContain("dark:disabled:text-muted-foreground")
       expect(tokens).not.toContain("disabled:opacity-50")
     }
   })

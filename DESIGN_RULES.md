@@ -79,8 +79,8 @@ keyboard and screen-reader testing.
   including `text-muted-foreground` on `bg-muted` and status text on its soft
   tint; raw colors and opacity tricks are where contrast breaks. Disabled
   filled `Button` variants (`default`, `secondary`, `destructive`) use
-  `bg-muted` and `text-foreground` at full opacity rather than fading the
-  control. Outline, ghost, and link still use the shared half-opacity
+  `bg-muted` and `text-muted-foreground` at full opacity rather than fading
+  the control. Outline, ghost, and link still use the shared half-opacity
   disabled state.
 - Every control has an accessible name: a `Label` with `htmlFor`, or
   `aria-label` on icon-only buttons and an unlabelled `Combobox`.

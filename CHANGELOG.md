@@ -6,7 +6,7 @@ Visual change only; no public props, exports, or tokens change. Apps only
 need to bump the package.
 
 - Disabled `Button` `default`, `secondary`, and `destructive` variants stay
-  fully opaque: `bg-muted` and `text-foreground`, instead of
+  fully opaque: `bg-muted` and `text-muted-foreground`, instead of
   `disabled:opacity-50`, which washed primary labels below readable
   contrast in light and dark. `pending` uses the same look, since it
   disables the button. Outline, ghost, and link still dim with the shared

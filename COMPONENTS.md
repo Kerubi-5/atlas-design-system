@@ -85,7 +85,7 @@ One section per component: each import subpath with its main exports and options
 
 ### Button <a id="button"></a>
 
-- `button`: `Button`, `buttonVariants`, `quietButtonInteraction`; `variant`, `size`, `asChild`; `pending` disables the button, sets `aria-busy`, and shows a `Spinner` before the unchanged label; disabled `default`, `secondary`, and `destructive` stay fully opaque (`bg-muted` + `text-foreground`) instead of `opacity-50`
+- `button`: `Button`, `buttonVariants`, `quietButtonInteraction`; `variant`, `size`, `asChild`; `pending` disables the button, sets `aria-busy`, and shows a `Spinner` before the unchanged label; disabled `default`, `secondary`, and `destructive` stay fully opaque (`bg-muted` + `text-muted-foreground`) instead of `opacity-50`
 
 **Use for** actions. `default` for the main action in an area, `outline` or `ghost` for secondary actions, `destructive` for deleting, `link` for an inline action that reads like a link.
 

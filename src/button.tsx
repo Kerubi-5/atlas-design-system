@@ -32,10 +32,12 @@ const quietButtonInteraction = [
  * Opaque disabled look for filled variants. Shared `disabledState` still
  * dims outline, ghost, and link with `opacity-50` (Calendar day buttons are
  * ghost, so they keep that dim). On a primary fill, half opacity composites
- * near-white label onto washed purple and fails contrast.
+ * near-white label onto washed purple and fails contrast. The text is muted
+ * because `bg-muted` with `text-foreground` is how an enabled `secondary`
+ * button looks.
  */
 const disabledFilledButton =
-  "disabled:bg-muted disabled:text-foreground disabled:opacity-100 dark:disabled:bg-muted dark:disabled:text-foreground"
+  "disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 dark:disabled:bg-muted dark:disabled:text-muted-foreground"
 
 const buttonVariants = cva(
   [
