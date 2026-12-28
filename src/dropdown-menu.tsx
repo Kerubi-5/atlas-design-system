@@ -129,14 +129,12 @@ function DropdownMenuItem({
 function DropdownMenuCheckboxItem({
   className,
   children,
-  checked,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
   return (
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       className={cn(menuItemClassName, "pl-9", className)}
-      checked={checked}
       {...props}
     >
       <span className={menuIndicatorClassName}>

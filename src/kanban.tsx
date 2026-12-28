@@ -121,7 +121,12 @@ const columnBody =
   "-m-1 mr-0 flex min-h-32 flex-1 flex-col gap-2 overflow-y-auto p-1"
 const columnHeader =
   "flex flex-wrap items-start justify-between gap-x-2 gap-y-0.5"
-const cardChrome = cn("flex border border-border bg-card text-card-foreground")
+const cardChrome = "flex border border-border bg-card text-card-foreground"
+
+/** Layout comes from `items`; stop dnd-kit moving cards between groups. */
+function keepLayout(event: DragOverEvent) {
+  event.preventDefault()
+}
 
 function KanbanCardPlaceholder() {
   return (
@@ -166,8 +171,8 @@ function KanbanBoard<T extends { id: string; position: number }>({
   onCardClick,
   isLoading = false,
   emptyLabel = "Drop here",
-  completeLabel = "Finish",
-  deleteLabel = "Remove",
+  completeLabel: finishText = "Finish",
+  deleteLabel: removeText = "Remove",
   className,
   scrollerClassName,
   columnClassName,
@@ -187,13 +192,12 @@ function KanbanBoard<T extends { id: string; position: number }>({
     [columns, items, getColumnId]
   )
 
+  // `null` where the board does not offer the action.
+  const completeLabel = onComplete ? finishText : null
+  const deleteLabel = onDelete ? removeText : null
+
   const showSkeletons = isLoading && items.length === 0
   const dimmed = isLoading && !showSkeletons
-
-  const handleDragOver = React.useCallback((event: DragOverEvent) => {
-    // Layout comes from `items`; stop dnd-kit moving cards between groups.
-    event.preventDefault()
-  }, [])
 
   const perform = React.useCallback(
     (input: KanbanDropInput) => {
@@ -254,20 +258,11 @@ function KanbanBoard<T extends { id: string; position: number }>({
       columns,
       groups,
       perform,
-      completeLabel: onComplete ? completeLabel : null,
-      deleteLabel: onDelete ? deleteLabel : null,
-      focusCard,
-    }),
-    [
-      columns,
-      groups,
-      perform,
-      onComplete,
       completeLabel,
-      onDelete,
       deleteLabel,
       focusCard,
-    ]
+    }),
+    [columns, groups, perform, completeLabel, deleteLabel, focusCard]
   )
 
   const renderOverlay = React.useCallback(
@@ -304,7 +299,7 @@ function KanbanBoard<T extends { id: string; position: number }>({
       <KanbanActionsContext.Provider value={actions}>
         <DragDropProvider
           plugins={configureKanbanPlugins}
-          onDragOver={handleDragOver}
+          onDragOver={keepLayout}
           onDragEnd={handleDragEnd}
         >
           <div
@@ -358,8 +353,8 @@ function KanbanBoard<T extends { id: string; position: number }>({
           </div>
           {onComplete || onDelete ? (
             <ActionRail
-              completeLabel={onComplete ? completeLabel : null}
-              deleteLabel={onDelete ? deleteLabel : null}
+              completeLabel={completeLabel}
+              deleteLabel={deleteLabel}
             />
           ) : null}
           <DragOverlay dropAnimation={null}>{renderOverlay}</DragOverlay>

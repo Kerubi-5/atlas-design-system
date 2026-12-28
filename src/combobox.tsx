@@ -147,12 +147,10 @@ export function Combobox({
   placeholder = "Select",
   searchPlaceholder = "Search",
   emptyText,
-  disabled,
   id,
   className,
   listClassName,
   contentClassName,
-  "aria-invalid": ariaInvalid,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   creatable = false,
@@ -268,11 +266,9 @@ export function Combobox({
           role="combobox"
           aria-expanded={open}
           aria-controls={listId}
-          aria-invalid={ariaInvalid}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
           data-empty={!selected}
-          disabled={disabled}
           onKeyDown={onTriggerKeyDown}
           className={cn(
             formControlTriggerClassName,

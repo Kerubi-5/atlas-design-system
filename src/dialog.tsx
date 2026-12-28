@@ -116,11 +116,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function DialogFooter({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<"div">) {
+function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-footer"
@@ -129,9 +125,7 @@ function DialogFooter({
         className
       )}
       {...props}
-    >
-      {children}
-    </div>
+    />
   )
 }
 
