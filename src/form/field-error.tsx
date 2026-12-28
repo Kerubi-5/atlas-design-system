@@ -78,7 +78,12 @@ export function getFieldErrorMessage(
   return message?.message
 }
 
-export function FieldError({
+/**
+ * One field's error text (`role="alert"`), as every `form/*` field shows it;
+ * nothing without an error. `FieldError` from `field` is the one for the
+ * `Field` layout and takes a list of errors.
+ */
+export function FormFieldError({
   id,
   message,
   text,
@@ -106,3 +111,9 @@ export function FieldError({
     </p>
   )
 }
+
+/**
+ * @alias The old name, kept on purpose; tells knip it is not a stray copy.
+ * @deprecated Renamed `FormFieldError`; `FieldError` keeps working until 2.0.
+ */
+export const FieldError = FormFieldError

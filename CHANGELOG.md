@@ -2,12 +2,24 @@
 
 ## Unreleased
 
-- Fixed: dragging a `KanbanBoard` (beta) card puts it where you drop it. The board
-  used the card's old index, so dragging within a column did nothing and a
-  card moved to another column landed at a slot unrelated to the pointer. A
-  drop on a card's top half now goes above it and on the bottom half below
-  it; on the empty space under the cards it goes to the end, as the actions
-  menu does.
+- `FormSelectField`, `FormDatePickerField`, `FormDateTimePickerField`, and
+  `FormMarkdownField` take `description`, the hint the other `form/*` fields
+  already had. It sits under the control and is read with it. On
+  `FormTextField` it now takes any `ReactNode`, not only a string.
+- Deprecated: `FieldError` from `form/field-error` is renamed
+  `FormFieldError`, so it no longer shares a name with `FieldError` from
+  `field`. The old name keeps working until 2.0.
+- Fixed: a code block or table in `Markdown` that is wider than its container
+  joins the tab order, with the kit's focus ring, so keyboard users can
+  scroll it (WCAG 2.1.1).
+- Fixed: the first line of a `Markdown` code block without a language is no
+  longer indented 4px more than the lines below it.
+- Fixed: dragging a `KanbanBoard` (beta) card puts it where you drop it. The
+  board used the card's old index, so dragging within a column did nothing
+  and a card moved to another column landed at a slot unrelated to the
+  pointer. A drop on a card's top half now goes above it and on the bottom
+  half below it; on the empty space under the cards it goes to the end, as
+  the actions menu does.
 - `KanbanBoard` (beta) draws a line where the dragged card will land (slot
   `kanban-drop-indicator`, in the `ring` color). A column that scrolls now
   has its scrollbar at the column's edge instead of beside the cards; the

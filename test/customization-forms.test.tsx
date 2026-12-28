@@ -4,7 +4,7 @@ import { DatePickerButton } from "../src/date-picker.js"
 import { DateTimePickerButton } from "../src/date-time-picker.js"
 import { FormDatePickerField } from "../src/form/date-picker-field.js"
 import { FormDateTimePickerField } from "../src/form/date-time-picker-field.js"
-import { FieldError } from "../src/form/field-error.js"
+import { FormFieldError } from "../src/form/field-error.js"
 import { FormFeedbackField } from "../src/form/feedback-field.js"
 import { FormMarkdownField } from "../src/form/markdown-field.js"
 import { FormSelectField } from "../src/form/select-field.js"
@@ -150,10 +150,10 @@ describe("form field customization", () => {
     expect(slot("form-field-error")).toHaveTextContent("Required")
   })
 
-  it("forwards className and slot on FieldError and FormFeedbackField", () => {
+  it("forwards className and slot on FormFieldError and FormFeedbackField", () => {
     render(
       <>
-        <FieldError text="Bad" className="mt-2" />
+        <FormFieldError text="Bad" className="mt-2" />
         <FormFeedbackField message="Save failed" className="mb-4" />
       </>
     )

@@ -16,10 +16,11 @@ import { cn } from "../utils.js"
 
 import {
   type ErrorTimingProps,
-  FieldError,
+  FormFieldError,
   getFieldErrorMessage,
   type FieldMetaState,
   type FormFieldBaseProps,
+  type FormFieldDescriptionProps,
   type FormFieldMetaProps,
 } from "./field-error.js"
 
@@ -124,7 +125,8 @@ export function fieldAria(
  * `onValueChange`, and `placeholder`.
  */
 export type PickerFieldBaseProps = FormFieldBaseProps &
-  FormFieldMetaProps & {
+  FormFieldMetaProps &
+  FormFieldDescriptionProps & {
     /** Disables the trigger so no date can be picked. */
     disabled?: boolean
     /** Marks the label and adds "Required" to the trigger's description. */
@@ -145,6 +147,7 @@ export type PickerFieldBaseProps = FormFieldBaseProps &
 type PickerFieldOwnKey =
   | "fieldName"
   | "label"
+  | "description"
   | "meta"
   | "submitted"
   | "showError"
@@ -174,6 +177,7 @@ export function FormPickerField<P extends PickerFieldBaseProps>({
   const {
     fieldName,
     label,
+    description,
     meta,
     submitted,
     showError,
@@ -187,6 +191,7 @@ export function FormPickerField<P extends PickerFieldBaseProps>({
     <FormFieldShell
       id={id}
       label={label}
+      description={description}
       errorText={errorText}
       required={required}
       className={fieldClassName}
@@ -196,6 +201,7 @@ export function FormPickerField<P extends PickerFieldBaseProps>({
         id={id}
         {...fieldNameProps(fieldName)}
         {...fieldAria(id, errorText, {
+          description,
           required: required && "described",
           labelledBy: "label-value",
         })}
@@ -231,7 +237,7 @@ export function FormFieldFrame({
       {...props}
     >
       <Slot.Slottable>{children}</Slot.Slottable>
-      <FieldError id={errorIdFor(id)} text={errorText} />
+      <FormFieldError id={errorIdFor(id)} text={errorText} />
     </Comp>
   )
 }

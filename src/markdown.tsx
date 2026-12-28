@@ -2,6 +2,7 @@ import ReactMarkdown from "react-markdown"
 import type { Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
 
+import { Scroller } from "./internal/scroller.js"
 import { TextLink } from "./text-link.js"
 import { cn } from "./utils.js"
 
@@ -80,13 +81,19 @@ const markdownComponents: Components = {
     )
   },
   pre: ({ children }) => (
-    <pre className="overflow-x-auto bg-muted p-3 text-xs">{children}</pre>
+    // The code is sized to its text, so the overflow check sees it change.
+    <Scroller
+      as="pre"
+      className="bg-muted p-3 text-xs [&>code]:block [&>code]:w-max [&>code]:min-w-full [&>code]:p-0"
+    >
+      {children}
+    </Scroller>
   ),
   hr: () => <hr className="border-border" />,
   table: ({ children }) => (
-    <div className="overflow-x-auto">
+    <Scroller>
       <table className="w-full text-left text-sm">{children}</table>
-    </div>
+    </Scroller>
   ),
   // remark-gfm sets column alignment as an inline text-align style.
   th: ({ children, style }) => (

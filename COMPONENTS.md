@@ -248,12 +248,12 @@ One section per component: each import subpath with its main exports and options
 ### Form fields <a id="form-fields"></a>
 
 - `form/control-field`: `FormControlField`, type `FormControlProps`; `label`, optional `fieldName`, `description`, `required`, `meta`, `submitted`, `showError`; `children` renders the control from `{ id, data-field-name, aria-invalid, aria-describedby, aria-required }`
-- `form/markdown-field`: `FormMarkdownField`; `field` is `TextFieldApi`; `label`, `placeholder`, `rows`, `showError`, `required`. Write / preview; preview uses `Markdown`.
+- `form/markdown-field`: `FormMarkdownField`; `field` is `TextFieldApi`; `label`, `description`, `placeholder`, `rows`, `showError`, `required`. Write / preview; preview uses `Markdown`.
 - `form/text-field`: `FormTextField`, type `TextFieldApi`; controlled field, label, multiline, description, input constraints; `required` also marks the label
-- `form/select-field`: `FormSelectField`; `value`, `onValueChange`, `label`, optional `fieldName` (for `focusFirstInvalid`), `meta`, placeholder, and `required`; select item children
-- `form/date-picker-field`: `FormDatePickerField`; `value`, `onValueChange`, `label`, optional `fieldName`, `meta`, placeholder, `required`, `clearable` (a Clear row that emits `undefined`), `minDate` / `maxDate`, and `className` (forwarded to the trigger)
-- `form/date-time-picker-field`: `FormDateTimePickerField`; `value` is `Date` or `null`; `onValueChange` emits `Date` or `null`; optional `fieldName`, `meta`, placeholder, `timeStep`, `required`, `minDate` / `maxDate`, and `className` (forwarded to the trigger)
-- `form/field-error`: `FieldError` (optional `id`), `getFieldErrorMessage`; types `FieldErrorMessage`, `FieldMetaState`, `ErrorTimingProps`
+- `form/select-field`: `FormSelectField`; `value`, `onValueChange`, `label`, optional `description`, `fieldName` (for `focusFirstInvalid`), `meta`, placeholder, and `required`; select item children
+- `form/date-picker-field`: `FormDatePickerField`; `value`, `onValueChange`, `label`, optional `description`, `fieldName`, `meta`, placeholder, `required`, `clearable` (a Clear row that emits `undefined`), `minDate` / `maxDate`, and `className` (forwarded to the trigger)
+- `form/date-time-picker-field`: `FormDateTimePickerField`; `value` is `Date` or `null`; `onValueChange` emits `Date` or `null`; optional `description`, `fieldName`, `meta`, placeholder, `timeStep`, `required`, `minDate` / `maxDate`, and `className` (forwarded to the trigger)
+- `form/field-error`: `FormFieldError` (optional `id`), `getFieldErrorMessage`; `FieldError` is its deprecated name, removed in 2.0; types `FieldErrorMessage`, `FieldMetaState`, `ErrorTimingProps`
 - `form/focus-first-invalid`: `focusFirstInvalid(formId)`: an `onSubmitInvalid` handler that focuses the first control in the form whose field has errors, matched by the control's `data-field-name` (`field.name` for the text and Markdown fields, the `fieldName` prop on the others) and never outside that form; type `InvalidSubmitEvent`
 - `form/feedback-field`: `FormFeedbackField`; nullable `message`
 
@@ -307,7 +307,7 @@ One section per component: each import subpath with its main exports and options
 
 **Not for** a WYSIWYG editor. Pair with `FormMarkdownField` for write / preview.
 
-**Accessibility** Links and images are sanitized (http, https, mailto, hash, and root paths only). Raw HTML is not rendered.
+**Accessibility** Links and images are sanitized (http, https, mailto, hash, and root paths only). Raw HTML is not rendered. A code block or table wider than its container joins the tab order, so keyboard users can scroll it.
 
 ### Meter <a id="meter"></a>
 
@@ -664,9 +664,9 @@ field addressable by name, for example by `focusFirstInvalid` from
 a submit fails, pass `fieldName={field.name}` to every field that is not
 bound to a `field` (the text and Markdown fields read `field.name`
 themselves); the name is put on the control as `data-field-name`.
-`FieldError` accepts either `message` or pre-resolved `text`, and an `id` to point the
+`FormFieldError` accepts either `message` or pre-resolved `text`, and an `id` to point the
 control's `aria-describedby` at. Every `form/*` field does that for you: the
-error text (and `FormTextField`'s `description`) is the control's accessible
+error text, after the field's `description` hint, is the control's accessible
 description. The date fields label their trigger with `aria-labelledby` (the
 label, then the trigger) rather than `<label for>`, so the picked date is
 part of its name.
