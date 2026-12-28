@@ -111,7 +111,7 @@ One section per component: each import subpath with its main exports and options
 
 **Not for** every section of a page; too many cards turn a layout into boxes.
 
-**Accessibility** Use a real heading inside when the card starts a section (`CardTitle as="h1"` or your own heading).
+**Accessibility** Use a real heading inside when the card starts a section (`CardTitle as="h1"` or your own heading). An `aria-label` or `aria-labelledby` needs a `role` that can have a name, such as `region`, `group`, or `article`; without one, `Card` leaves the name off.
 
 ### Chart <a id="chart"></a>
 

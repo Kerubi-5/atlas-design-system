@@ -3,6 +3,9 @@ import * as React from "react"
 import { descriptionText } from "./internal/styles.js"
 import { cn } from "./utils.js"
 
+/** Roles ARIA gives no accessible name; a `div` without a role has none too. */
+const unnamedRoles = new Set(["generic", "none", "presentation"])
+
 /**
  * Size and flush padding live in `--card-p` (set here, read from `theme.css`
  * `@layer components`) so a utility `px-0` / `py-0` on Card or its sections
@@ -35,18 +38,7 @@ function Card({
    */
   phonePadding?: "default" | "sm"
 }) {
-  const canName =
-    role &&
-    [
-      "region",
-      "main",
-      "navigation",
-      "complementary",
-      "banner",
-      "contentinfo",
-      "form",
-      "search",
-    ].includes(role)
+  const canName = role && !unnamedRoles.has(role)
   return (
     <div
       data-slot="card"

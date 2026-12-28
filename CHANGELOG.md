@@ -12,6 +12,9 @@
   beside it.
 - Fixed: links in `Markdown` are the kit's `TextLink`, so they get the same
   focus ring and underline as other links. The underline sits 2px lower.
+- Fixed: `Card` keeps its `aria-label` or `aria-labelledby` with any role that
+  can have a name, such as `group` or `article`. Only `region` and the
+  landmark roles kept it before.
 
 ## 1.6.1 - 2026-12-28
 

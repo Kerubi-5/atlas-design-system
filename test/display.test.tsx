@@ -170,7 +170,7 @@ describe("Input and Label", () => {
 })
 
 describe("Card", () => {
-  it("only names cards with a region or landmark role", () => {
+  it("names a card only when its role can have a name", () => {
     const { rerender } = render(
       <Card aria-label="Budget" aria-labelledby="budget-title">
         Body
@@ -191,12 +191,22 @@ describe("Card", () => {
       </Card>
     )
     expect(screen.getByRole("main", { name: "Budget" })).toBe(card)
-    rerender(
-      <Card role="generic" aria-label="Budget">
-        Body
-      </Card>
-    )
-    expect(card).not.toHaveAttribute("aria-label")
+    for (const role of ["group", "article"]) {
+      rerender(
+        <Card role={role} aria-label="Budget">
+          Body
+        </Card>
+      )
+      expect(screen.getByRole(role, { name: "Budget" })).toBe(card)
+    }
+    for (const role of ["generic", "none", "presentation"]) {
+      rerender(
+        <Card role={role} aria-label="Budget">
+          Body
+        </Card>
+      )
+      expect(card).not.toHaveAttribute("aria-label")
+    }
   })
 
   it("renders composed sections and size or flush attributes", () => {
