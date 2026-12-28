@@ -1,5 +1,5 @@
-import { fireEvent } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { act, fireEvent } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
   ChartLegend,
@@ -16,11 +16,12 @@ import {
   roundedTopBarPath,
   scaleLinear,
   stepIndex,
+  useChartFrame,
   useChartScrub,
   type ChartFrame,
 } from "../src/chart.js"
 
-import { render, screen } from "./helpers.js"
+import { RecordingObserver, render, screen } from "./helpers.js"
 
 describe("chartFrame", () => {
   it("derives the plot box from the view size and padding", () => {
@@ -56,8 +57,25 @@ describe("niceCeil", () => {
 
 describe("niceTicks", () => {
   it("spans 0..ceiling evenly", () => {
-    expect(niceTicks(48_000)).toEqual([0, 12_500, 25_000, 37_500, 50_000])
+    expect(niceTicks(48_000)).toEqual([
+      0, 10_000, 20_000, 30_000, 40_000, 50_000,
+    ])
+    expect(niceTicks(1)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1])
     expect(niceTicks(9, 2)).toEqual([0, 5, 10])
+  })
+
+  it("lands on values their compact labels show exactly", () => {
+    const wrong: string[] = []
+    for (let max = 1; max <= 2_000_000; max = Math.ceil(max * 1.003)) {
+      for (const tick of niceTicks(max)) {
+        const label = compactNumber(tick)
+        const unit = label.endsWith("M") ? 1e6 : label.endsWith("k") ? 1e3 : 1
+        if (Math.abs(parseFloat(label) * unit - tick) > 1e-6) {
+          wrong.push(`max ${max}: ${tick} reads "${label}"`)
+        }
+      }
+    }
+    expect(wrong).toEqual([])
   })
 })
 
@@ -86,6 +104,7 @@ describe("compactNumber", () => {
     expect(compactNumber(50_000)).toBe("50k")
     expect(compactNumber(2_000_000)).toBe("2M")
     expect(compactNumber(950)).toBe("950")
+    expect(compactNumber(0.5)).toBe("0.5")
   })
 })
 
@@ -145,11 +164,25 @@ describe("ChartYAxisGrid", () => {
     const labels = [...container.querySelectorAll("text")].map(
       (t) => t.textContent
     )
-    expect(labels).toEqual(["0", "12.5k", "25k", "37.5k", "50k"])
+    expect(labels).toEqual(["0", "10k", "20k", "30k", "40k", "50k"])
     const lines = container.querySelectorAll("line")
     expect(lines[0]).toHaveAttribute("y1", "180")
-    expect(lines[4]).toHaveAttribute("y1", "10")
+    expect(lines[5]).toHaveAttribute("y1", "10")
     expect(lines[0]).toHaveAttribute("x2", "628")
+  })
+
+  it.each([
+    [2, "0 0.5 1 1.5 2"],
+    [25, "0 5 10 15 20 25"],
+    [2_400, "0 500 1k 1.5k 2k 2.5k"],
+  ])("labels a %d axis with the real gridline values", (yMax, expected) => {
+    const { container } = render(
+      <svg>
+        <ChartYAxisGrid frame={chartFrame(200)} yMax={yMax} />
+      </svg>
+    )
+    const labels = [...container.querySelectorAll("text")]
+    expect(labels.map((t) => t.textContent).join(" ")).toBe(expected)
   })
 
   it("takes its own tick count and label format", () => {
@@ -276,5 +309,53 @@ describe("useChartScrub", () => {
     expect(output).toHaveTextContent("0")
     fireEvent.pointerLeave(plot)
     expect(output).toHaveTextContent("none")
+  })
+})
+
+function FrameProbe() {
+  const { frame, plotProps } = useChartFrame(200, { padding: { left: 48 } })
+  return (
+    <div {...plotProps} data-testid="box">
+      {frame.left} of {frame.width}
+    </div>
+  )
+}
+
+describe("useChartFrame", () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    RecordingObserver.instances = []
+  })
+
+  it("follows its box's width, keeping the last one while the box is hidden", () => {
+    vi.stubGlobal("ResizeObserver", RecordingObserver)
+    const clientWidth = vi
+      .spyOn(Element.prototype, "clientWidth", "get")
+      .mockReturnValue(326)
+    const { unmount } = render(<FrameProbe />)
+    const box = screen.getByTestId("box")
+    const observer = RecordingObserver.instances[0]!
+    expect(observer.observe).toHaveBeenCalledWith(box)
+    expect(box).toHaveTextContent("48 of 326")
+
+    clientWidth.mockReturnValue(500)
+    act(() => observer.resize())
+    expect(box).toHaveTextContent("48 of 500")
+
+    clientWidth.mockReturnValue(0)
+    act(() => observer.resize())
+    expect(box).toHaveTextContent("48 of 500")
+
+    unmount()
+    expect(observer.disconnect).toHaveBeenCalledTimes(1)
+  })
+
+  it("starts at the default width in a box of the frame's height", () => {
+    vi.stubGlobal("ResizeObserver", undefined)
+    render(<FrameProbe />)
+    const box = screen.getByTestId("box")
+    expect(box).toHaveTextContent("48 of 640")
+    expect(box).toHaveStyle({ height: "200px" })
   })
 })

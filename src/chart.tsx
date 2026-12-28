@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { clamp } from "./internal/math.js"
+import { onResize } from "./internal/on-resize.js"
 import { overlaySurface } from "./internal/overlay-styles.js"
 import { cn } from "./utils.js"
 
@@ -33,6 +34,15 @@ const defaultPadding: ChartPadding = {
   left: 40,
 }
 
+const defaultWidth = 640
+
+type ChartFrameOptions = {
+  /** The chart's width in viewBox units. Default 640. */
+  width?: number
+  /** Overrides for any side of the default padding. */
+  padding?: Partial<ChartPadding>
+}
+
 /** A chart's viewBox and the plot box inside it, in viewBox units. */
 export type ChartFrame = {
   /** The whole chart's width. */
@@ -57,20 +67,12 @@ export type ChartFrame = {
 
 /**
  * Frame for a chart `height` units tall. Charts that share a `width` and
- * padding line up when stacked. The SVG scales to its box, so these are
- * viewBox units, not pixels.
+ * padding line up when stacked. The SVG scales to its box, text included;
+ * `useChartFrame` keeps one unit at one pixel.
  */
 export function chartFrame(
   height: number,
-  {
-    width = 640,
-    padding,
-  }: {
-    /** The chart's width in viewBox units. Default 640. */
-    width?: number
-    /** Overrides for any side of the default padding. */
-    padding?: Partial<ChartPadding>
-  } = {}
+  { width = defaultWidth, padding }: ChartFrameOptions = {}
 ): ChartFrame {
   const pad = { ...defaultPadding, ...padding }
   const plotWidth = width - pad.left - pad.right
@@ -101,10 +103,20 @@ export function niceCeil(max: number): number {
   return 10 * pow
 }
 
-/** `count` even steps from 0 to `niceCeil(max)`, both ends included. */
-export function niceTicks(max: number, count = 4): number[] {
+/** Quarters suit a 2 or 4 ceiling; 1, 2.5, and 5 only split cleanly in fifths. */
+function cleanTickCount(top: number): number {
+  const lead = top / 10 ** Math.floor(Math.log10(top))
+  return lead === 2 || lead === 4 ? 4 : 5
+}
+
+/**
+ * `count` even steps from 0 to `niceCeil(max)`, both ends included. Without a
+ * `count` it takes 4 or 5, whichever lands on round values.
+ */
+export function niceTicks(max: number, count?: number): number[] {
   const top = niceCeil(max)
-  return Array.from({ length: count + 1 }, (_, i) => (top / count) * i)
+  const steps = count ?? cleanTickCount(top)
+  return Array.from({ length: steps + 1 }, (_, i) => (top * i) / steps)
 }
 
 /** Linear scale from [0, domainMax] onto [0, rangeMax]; a zero domain maps to 0. */
@@ -148,16 +160,15 @@ export function roundedTopBarPath(
 }
 
 function trimZero(n: number): string {
-  const fixed = n.toFixed(1)
-  return fixed.endsWith(".0") ? fixed.slice(0, -2) : fixed
+  return String(Number(n.toFixed(1)))
 }
 
-/** Short axis label: 1500 → "1.5k", 2000000 → "2M". */
+/** Short axis label, to one decimal: 0.5 → "0.5", 1500 → "1.5k", 2000000 → "2M". */
 export function compactNumber(n: number): string {
   const abs = Math.abs(n)
   if (abs >= 1_000_000) return `${trimZero(n / 1_000_000)}M`
   if (abs >= 1_000) return `${trimZero(n / 1_000)}k`
-  return String(Math.round(n))
+  return trimZero(n)
 }
 
 type IndexRange = {
@@ -196,6 +207,30 @@ export function stepIndex(
 ): number {
   if (current === null) return min
   return clamp(current + delta, min, max)
+}
+
+/**
+ * A `chartFrame` as wide as the box around the chart, so labels keep their
+ * size on a phone instead of shrinking with the SVG. Spread `plotProps` on the
+ * `<svg>`'s parent and give it no padding: they measure its width and set the
+ * frame's height, so nothing moves once the width is known (640 until then).
+ */
+export function useChartFrame(
+  height: number,
+  options?: Pick<ChartFrameOptions, "padding">
+) {
+  const [width, setWidth] = React.useState(defaultWidth)
+  const ref = React.useCallback((box: HTMLElement | null) => {
+    if (!box) return
+    return onResize(() => {
+      // 0 while hidden, for example in a closed tab: keep the last width.
+      if (box.clientWidth) setWidth(box.clientWidth)
+    }, box)
+  }, [])
+  return {
+    frame: chartFrame(height, { ...options, width }),
+    plotProps: { ref, style: { height } },
+  }
 }
 
 /**
@@ -249,14 +284,14 @@ export function useChartScrub({
 export function ChartYAxisGrid({
   frame,
   yMax,
-  tickCount = 4,
+  tickCount,
   format = compactNumber,
 }: {
   /** The chart's frame; lines span the plot, labels sit in the left padding. */
   frame: ChartFrame
   /** The largest data value; the axis tops out at `niceCeil(yMax)`. */
   yMax: number
-  /** How many even steps from 0 to the top. Default 4. */
+  /** How many even steps from 0 to the top. Default 4 or 5, to land on round values. */
   tickCount?: number
   /** Label text for a tick value. Default `compactNumber`. */
   format?: (value: number) => string
