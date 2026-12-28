@@ -2,8 +2,7 @@
 
 import * as React from "react"
 
-import { focusRing } from "./internal/styles.js"
-import { useHorizontalOverflow } from "./internal/use-horizontal-overflow.js"
+import { Scroller } from "./internal/scroller.js"
 import { cn } from "./utils.js"
 
 /**
@@ -25,17 +24,11 @@ function Table({
   /** Classes for the scroller around the table, e.g. a height cap or border. */
   containerClassName?: string
 }) {
-  const containerRef = React.useRef<HTMLDivElement>(null)
-  const scrollable = useHorizontalOverflow(containerRef)
-
   return (
-    <div
-      ref={containerRef}
+    <Scroller
       data-slot="table-container"
-      tabIndex={scrollable ? 0 : undefined}
       className={cn(
-        focusRing,
-        "relative min-w-0 max-w-full overflow-x-auto overscroll-x-contain",
+        "relative min-w-0 max-w-full overscroll-x-contain",
         containerClassName
       )}
     >
@@ -44,7 +37,7 @@ function Table({
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}
       />
-    </div>
+    </Scroller>
   )
 }
 

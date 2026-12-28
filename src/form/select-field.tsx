@@ -5,11 +5,16 @@ import type { ReactNode } from "react"
 import { fieldNameProps } from "../internal/form-control.js"
 import { Select, SelectContent, SelectTrigger, SelectValue } from "../select.js"
 
-import type { FormFieldBaseProps, FormFieldMetaProps } from "./field-error.js"
+import type {
+  FormFieldBaseProps,
+  FormFieldDescriptionProps,
+  FormFieldMetaProps,
+} from "./field-error.js"
 import { fieldAria, FormFieldShell, useFormField } from "./field-shell.js"
 
 type Props = FormFieldBaseProps &
-  FormFieldMetaProps & {
+  FormFieldMetaProps &
+  FormFieldDescriptionProps & {
     /** The selected item's value, or `undefined` for none. */
     value: string | undefined
     /** Called with the value of the item the person picks. */
@@ -26,7 +31,7 @@ type Props = FormFieldBaseProps &
     children: ReactNode
   }
 
-/** Select control with built-in field error text and invalid styling. */
+/** Select control with an optional hint, field error text, and invalid styling. */
 export function FormSelectField({
   fieldName,
   value,
@@ -34,6 +39,7 @@ export function FormSelectField({
   submitted,
   showError,
   label,
+  description,
   onValueChange,
   placeholder,
   required,
@@ -48,6 +54,7 @@ export function FormSelectField({
     <FormFieldShell
       id={id}
       label={label}
+      description={description}
       errorText={errorText}
       required={required}
       className={fieldClassName}
@@ -57,7 +64,7 @@ export function FormSelectField({
           id={id}
           {...fieldNameProps(fieldName)}
           className={className}
-          {...fieldAria(id, errorText, { required })}
+          {...fieldAria(id, errorText, { description, required })}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>

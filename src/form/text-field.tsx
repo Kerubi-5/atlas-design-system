@@ -5,7 +5,11 @@ import { fieldNameProps } from "../internal/form-control.js"
 import { Textarea } from "../textarea.js"
 import { onInputChange } from "../utils.js"
 
-import type { FieldMetaState, FormFieldBaseProps } from "./field-error.js"
+import type {
+  FieldMetaState,
+  FormFieldBaseProps,
+  FormFieldDescriptionProps,
+} from "./field-error.js"
 import { fieldAria, FormFieldShell, useFormField } from "./field-shell.js"
 
 export type TextFieldApi = {
@@ -27,14 +31,15 @@ export type TextFieldApi = {
  * Props the text and Markdown fields share: both bind to a TanStack Form
  * `field` and render a text control.
  */
-export type TextFieldBaseProps = FormFieldBaseProps & {
-  /** The TanStack Form field (or the same shape) the control reads and writes. */
-  field: TextFieldApi
-  /** Sets `required` on the text control and marks the label. */
-  required?: boolean
-  /** Forwarded to the text control (the input or textarea). */
-  className?: string
-}
+export type TextFieldBaseProps = FormFieldBaseProps &
+  FormFieldDescriptionProps & {
+    /** The TanStack Form field (or the same shape) the control reads and writes. */
+    field: TextFieldApi
+    /** Sets `required` on the text control and marks the label. */
+    required?: boolean
+    /** Forwarded to the text control (the input or textarea). */
+    className?: string
+  }
 
 /**
  * Text input, or a textarea with `multiline`, bound to a TanStack Form
@@ -59,8 +64,6 @@ export function FormTextField({
 }: TextFieldBaseProps & {
   /** Text shown in the empty control. */
   placeholder?: string
-  /** Optional hint under the control (employer vs referrer, etc.). */
-  description?: string
   /** Focuses the input on mount (ignored with `multiline`). */
   autoFocus?: boolean
   /** Renders a textarea instead of an input. */

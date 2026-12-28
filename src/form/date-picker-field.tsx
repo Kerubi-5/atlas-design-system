@@ -18,7 +18,7 @@ type Props = PickerFieldBaseProps & {
   clearable?: boolean
 }
 
-/** Date picker with built-in field error text and invalid styling. */
+/** Date picker with an optional hint, field error text, and invalid styling. */
 export function FormDatePickerField(props: Props) {
   return <FormPickerField field={props} picker={DatePickerButton} />
 }

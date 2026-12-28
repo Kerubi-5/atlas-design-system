@@ -159,6 +159,7 @@ exports[`public API surface > lists every runtime export per entry point 1`] = `
   ],
   "./form/field-error": [
     "FieldError",
+    "FormFieldError",
     "getFieldErrorMessage",
   ],
   "./form/focus-first-invalid": [
