@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: `ToggleGroup` keeps its `spacing` when you also pass `style`. The
+  consumer's style replaced the one that sets the gap.
+- Fixed: `FieldError` ignores errors without a message. One message beside an
+  `undefined` error was a one-item bullet list, and errors with only empty
+  messages left an empty `role="alert"` in the page.
+- Fixed: `SortableTableHead` draws the kit's focus ring instead of the
+  browser's outline, and its text is uppercase like the `TableHead` cells
+  beside it.
+- Fixed: links in `Markdown` are the kit's `TextLink`, so they get the same
+  focus ring and underline as other links. The underline sits 2px lower.
+
 ## 1.6.1 - 2026-12-28
 
 - Disabled `Button` `default`, `secondary`, and `destructive` variants stay

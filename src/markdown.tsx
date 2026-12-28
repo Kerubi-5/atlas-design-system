@@ -2,6 +2,7 @@ import ReactMarkdown from "react-markdown"
 import type { Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
 
+import { TextLink } from "./text-link.js"
 import { cn } from "./utils.js"
 
 /** Stable identity so parent re-renders do not re-parse unchanged content. */
@@ -54,15 +55,14 @@ const markdownComponents: Components = {
   ),
   a: ({ href, children }) =>
     href ? (
-      <a
+      <TextLink
         href={href}
-        className="text-selected-foreground underline underline-offset-2"
         {...(href.startsWith("http")
           ? { target: "_blank", rel: "noreferrer noopener" }
           : {})}
       >
         {children}
-      </a>
+      </TextLink>
     ) : (
       <span>{children}</span>
     ),

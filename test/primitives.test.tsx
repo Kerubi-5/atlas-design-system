@@ -176,6 +176,17 @@ describe("Field", () => {
     rerender(<FieldError errors={[]} />)
     expect(screen.queryByRole("alert")).toBeNull()
   })
+
+  it("ignores errors without a message", () => {
+    const { rerender } = render(
+      <FieldError errors={[undefined, { message: "Required" }]} />
+    )
+    // One message is plain text, not a one-item list.
+    expect(screen.getByRole("alert")).toHaveTextContent("Required")
+    expect(screen.queryByRole("list")).toBeNull()
+    rerender(<FieldError errors={[undefined, {}, { message: "" }]} />)
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
 })
 
 describe("FormFeedbackField", () => {

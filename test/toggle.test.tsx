@@ -78,6 +78,17 @@ function RangeGroup() {
 }
 
 describe("ToggleGroup", () => {
+  it("keeps its spacing when given a style", () => {
+    render(
+      <ToggleGroup type="single" spacing={0} style={{ marginTop: 8 }}>
+        <ToggleGroupItem value="day">Day</ToggleGroupItem>
+      </ToggleGroup>
+    )
+    const { style } = screen.getByRole("radiogroup")
+    expect(style.getPropertyValue("--gap")).toBe("0")
+    expect(style.marginTop).toBe("8px")
+  })
+
   it("keeps a single selection", async () => {
     const user = createUser()
     render(<RangeGroup />)

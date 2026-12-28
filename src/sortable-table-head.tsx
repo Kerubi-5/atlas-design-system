@@ -7,6 +7,7 @@ import {
   ChevronsUpDownIcon,
 } from "lucide-react"
 
+import { focusRing } from "./internal/styles.js"
 import { TableHead } from "./table.js"
 import { cn } from "./utils.js"
 
@@ -49,7 +50,9 @@ export function SortableTableHead({
         onClick={onClick}
         data-slot="sortable-table-head-button"
         className={cn(
-          "inline-flex items-center gap-1 rounded-none hover:text-foreground",
+          focusRing,
+          // Browsers reset `text-transform` on buttons; match the other headers.
+          "inline-flex items-center gap-1 rounded-none [text-transform:inherit] hover:text-foreground",
           buttonClassName
         )}
       >
