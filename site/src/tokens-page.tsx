@@ -119,10 +119,6 @@ function TokenTable({
   )
 }
 
-/**
- * Live token reference parsed from `theme.css`. Swatches follow the Storybook
- * theme toolbar so light and dark values stay in sync with consuming apps.
- */
 /** A titled block of the page (Color, Type, Spacing...). */
 function TokenSection({
   title,
@@ -141,6 +137,10 @@ function TokenSection({
   )
 }
 
+/**
+ * Live token reference parsed from `theme.css`. Swatches follow the Storybook
+ * theme toolbar so light and dark values stay in sync with consuming apps.
+ */
 export function TokensPage() {
   return (
     <div className="grid gap-12">

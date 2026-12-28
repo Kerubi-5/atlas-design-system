@@ -21,19 +21,14 @@ const brandTitle = `<span style="display:inline-flex;align-items:center;gap:8px;
  */
 function applyKitDocumentTitle() {
   const current = document.title
-  if (!current || current === "Storybook") {
+  if (
+    !current ||
+    current === "Storybook" ||
+    /^storybook\s+-\s+Storybook$/i.test(current) ||
+    current === `${KIT_TITLE} - Storybook`
+  ) {
     document.title = KIT_TITLE
-    return
-  }
-  if (/^storybook\s+-\s+Storybook$/i.test(current)) {
-    document.title = KIT_TITLE
-    return
-  }
-  if (current === `${KIT_TITLE} - Storybook`) {
-    document.title = KIT_TITLE
-    return
-  }
-  if (current.endsWith("Storybook") && !current.includes(KIT_TITLE)) {
+  } else if (current.endsWith("Storybook") && !current.includes(KIT_TITLE)) {
     document.title = current.replace(
       /\s*[⋅·-]\s*Storybook$/u,
       ` ⋅ ${KIT_TITLE}`
