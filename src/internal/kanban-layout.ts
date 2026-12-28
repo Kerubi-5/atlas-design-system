@@ -28,42 +28,39 @@ export function buildKanbanGroups<T extends { id: string }>(
   return groups
 }
 
-/** What dnd-kit reports at drag end, reduced to plain ids. */
+/** A drop or an actions menu command, reduced to plain ids. */
 export type KanbanDropInput = {
   itemId: string
-  /** Droppable under the pointer: a column, a card, or a rail zone. */
+  /** What the card lands on: a column, a card, or a rail zone. */
   targetId: string | null
-  /** The target card's column, when the target is a card. */
-  targetGroup: string | null
   /** Column the card started in. */
   initialGroup: string | null
-  /** Column the card is over now. */
-  currentGroup: string | null
-  /** Sortable index in the target column. */
-  index: number | undefined
+  /**
+   * Slot among the target column's other cards (their ids, in order), or a
+   * function that finds it. The end of the column when omitted.
+   */
+  index?: number | ((ids: string[]) => number)
 }
 
 export type KanbanDrop =
   | { kind: "complete"; itemId: string }
   | { kind: "delete"; itemId: string }
-  | {
-      kind: "move"
-      itemId: string
-      toColumnId: string
-      beforeId: string | null
-      afterId: string | null
-    }
+  | KanbanMove
 
-function targetColumn(input: KanbanDropInput, groups: KanbanGroups) {
-  const { targetId, targetGroup, currentGroup } = input
-  if (targetId != null) {
-    if (targetId in groups) return targetId
-    if (targetGroup != null) return targetGroup
-    for (const [columnId, ids] of Object.entries(groups)) {
-      if (ids.includes(targetId)) return columnId
-    }
-  }
-  return currentGroup
+export type KanbanMove = {
+  kind: "move"
+  itemId: string
+  toColumnId: string
+  /** Card above the slot; `null` at the top. */
+  beforeId: string | null
+  /** Card below the slot; `null` at the bottom. */
+  afterId: string | null
+}
+
+/** The column that `targetId` names, or that holds the card it names. */
+function targetColumn(targetId: string | null, groups: KanbanGroups) {
+  if (targetId == null || targetId in groups) return targetId
+  return Object.keys(groups).find((id) => groups[id]!.includes(targetId))
 }
 
 /**
@@ -74,15 +71,16 @@ export function resolveKanbanDrop(
   input: KanbanDropInput,
   groups: KanbanGroups
 ): KanbanDrop | null {
-  const { itemId, targetId, initialGroup, index: rawIndex } = input
+  const { itemId, targetId, initialGroup, index: slot } = input
   if (targetId === KANBAN_COMPLETE_ID) return { kind: "complete", itemId }
   if (targetId === KANBAN_DELETE_ID) return { kind: "delete", itemId }
 
-  const toColumnId = targetColumn(input, groups)
+  const toColumnId = targetColumn(targetId, groups)
   if (!initialGroup || !toColumnId) return null
 
   const columnItems = groups[toColumnId] ?? []
   const remaining = columnItems.filter((id) => id !== itemId)
+  const rawIndex = typeof slot === "function" ? slot(remaining) : slot
   const index = clamp(rawIndex ?? remaining.length, 0, remaining.length)
   if (initialGroup === toColumnId && index === columnItems.indexOf(itemId)) {
     return null

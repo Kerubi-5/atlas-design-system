@@ -438,8 +438,6 @@ describe("resolveKanbanDrop", () => {
   const base = {
     itemId: "a",
     initialGroup: "todo",
-    currentGroup: "todo",
-    targetGroup: null,
     index: 0,
   }
 
@@ -466,10 +464,7 @@ describe("resolveKanbanDrop", () => {
 
   it("finds the column of a card target and its neighbours", () => {
     expect(
-      resolveKanbanDrop(
-        { ...base, targetId: "c", targetGroup: "doing", index: 1 },
-        groups
-      )
+      resolveKanbanDrop({ ...base, targetId: "c", index: 1 }, groups)
     ).toEqual({
       kind: "move",
       itemId: "a",
@@ -497,12 +492,9 @@ describe("resolveKanbanDrop", () => {
     ).toBeNull()
   })
 
-  it("falls back to the current group and clamps the index", () => {
+  it("clamps the index and defaults to the end of the column", () => {
     expect(
-      resolveKanbanDrop(
-        { ...base, targetId: null, currentGroup: "doing", index: 9 },
-        groups
-      )
+      resolveKanbanDrop({ ...base, targetId: "doing", index: 9 }, groups)
     ).toMatchObject({ toColumnId: "doing", beforeId: "c", afterId: null })
     expect(
       resolveKanbanDrop(
@@ -512,9 +504,18 @@ describe("resolveKanbanDrop", () => {
     ).toMatchObject({ toColumnId: "doing", beforeId: "c" })
   })
 
-  it("ignores drops it cannot place", () => {
+  it("asks an index function for a slot among the other cards", () => {
+    const index = vi.fn(() => 1)
     expect(
-      resolveKanbanDrop({ ...base, targetId: null, currentGroup: null }, groups)
+      resolveKanbanDrop({ ...base, targetId: "todo", index }, groups)
+    ).toMatchObject({ toColumnId: "todo", beforeId: "b", afterId: null })
+    expect(index).toHaveBeenCalledExactlyOnceWith(["b"])
+  })
+
+  it("ignores drops it cannot place", () => {
+    expect(resolveKanbanDrop({ ...base, targetId: null }, groups)).toBeNull()
+    expect(
+      resolveKanbanDrop({ ...base, targetId: "missing" }, groups)
     ).toBeNull()
     expect(
       resolveKanbanDrop(

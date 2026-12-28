@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: dragging a `KanbanBoard` (beta) card puts it where you drop it. The board
+  used the card's old index, so dragging within a column did nothing and a
+  card moved to another column landed at a slot unrelated to the pointer. A
+  drop on a card's top half now goes above it and on the bottom half below
+  it; on the empty space under the cards it goes to the end, as the actions
+  menu does.
+- `KanbanBoard` (beta) draws a line where the dragged card will land (slot
+  `kanban-drop-indicator`, in the `ring` color). A column that scrolls now
+  has its scrollbar at the column's edge instead of beside the cards; the
+  cards stay where they were.
+
 ## 1.6.2 - 2026-12-28
 
 - Fixed: `ToggleGroup` keeps its `spacing` when you also pass `style`. The

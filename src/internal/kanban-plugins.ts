@@ -67,7 +67,7 @@ const cardSensorOptions: PointerSensorOptions = {
 }
 
 /** Droppable under the pointer, skipping the drag overlay. */
-function droppableIdFromPoint(
+export function droppableIdFromPoint(
   manager: DragDropManager,
   x: number,
   y: number
