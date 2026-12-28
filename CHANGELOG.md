@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.2 - 2026-12-28
 
 - Fixed: `ToggleGroup` keeps its `spacing` when you also pass `style`. The
   consumer's style replaced the one that sets the gap.
