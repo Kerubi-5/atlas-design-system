@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { describe, expect, it } from "vitest"
 
 import { Badge } from "../src/badge.js"
@@ -119,6 +120,32 @@ describe("Input and Label", () => {
     expect(field).toHaveAttribute("placeholder", "name@example.com")
     expect(field.className).toMatch(/rounded-none/)
     expect(screen.getByText("Email")).toHaveAttribute("data-slot", "label")
+  })
+
+  it("keeps typed text when controlled", async () => {
+    function Field() {
+      const [value, setValue] = useState("")
+      return (
+        <Input
+          aria-label="Title"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+        />
+      )
+    }
+    const user = createUser()
+    render(<Field />)
+    const field = screen.getByRole("textbox", { name: "Title" })
+    await user.type(field, "hello world")
+    expect(field).toHaveValue("hello world")
+  })
+
+  it("keeps typed text when uncontrolled", async () => {
+    const user = createUser()
+    render(<Input aria-label="Title" />)
+    const field = screen.getByRole("textbox", { name: "Title" })
+    await user.type(field, "hello world")
+    expect(field).toHaveValue("hello world")
   })
 
   it("marks a required Label without changing its name", () => {

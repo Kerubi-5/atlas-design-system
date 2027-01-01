@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { describe, expect, it } from "vitest"
 
 import { Label } from "../src/label.js"
@@ -26,6 +27,32 @@ describe("Textarea", () => {
     await user.click(field)
     await user.keyboard("Hello")
     expect(field).toHaveValue("Hello")
+  })
+
+  it("keeps typed text when controlled", async () => {
+    function Field() {
+      const [value, setValue] = useState("")
+      return (
+        <Textarea
+          aria-label="Notes"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+        />
+      )
+    }
+    const user = createUser()
+    render(<Field />)
+    const field = screen.getByRole("textbox", { name: "Notes" })
+    await user.type(field, "hello world")
+    expect(field).toHaveValue("hello world")
+  })
+
+  it("keeps typed text when uncontrolled", async () => {
+    const user = createUser()
+    render(<Textarea aria-label="Notes" />)
+    const field = screen.getByRole("textbox", { name: "Notes" })
+    await user.type(field, "hello world")
+    expect(field).toHaveValue("hello world")
   })
 
   it("does not accept typing while disabled", async () => {
