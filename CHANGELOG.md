@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: Storybook Input and Textarea Playground stories keep every typed
+  character. The fields bound `value` to args on each keystroke, so fast
+  typing dropped letters when Controls were open.
+
 ## 1.7.0 - 2026-12-28
 
 - `FormSelectField`, `FormDatePickerField`, `FormDateTimePickerField`, and
